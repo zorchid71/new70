@@ -439,8 +439,12 @@
       <div class="card col-7">
         <div class="card-header">
           <div>
-            <div class="card-title">ความก้าวหน้ารายอำเภอเทียบเป้า 5% (ฐานทะเบียนราษฎร์)</div>
-            <div class="card-sub">ฐาน 838,285 คน · ดูเทียบฐาน HDC ไทย (1,3) และกลุ่มวัยได้ที่แท็บ "เป้าหมายรายกลุ่มวัย (HDC)"</div>
+            <div class="card-title" id="ov-dist-title">ความก้าวหน้ารายอำเภอเทียบเป้า 5% (ฐานทะเบียนราษฎร์)</div>
+            <div class="card-sub" id="ov-dist-sub">ฐาน 838,285 คน · สลับฐานได้ทันที (ซิงค์กับแท็บ "รายอำเภอ" และค่า % ในแท็บ HDC)</div>
+          </div>
+          <div class="controls no-print" style="margin:0;gap:5px">
+            <button type="button" class="btn primary ov-base-btn" data-base="reg" style="padding:4px 9px;font-size:11.5px">ทะเบียนราษฎร์</button>
+            <button type="button" class="btn ov-base-btn" data-base="hdc" style="padding:4px 9px;font-size:11.5px">HDC ไทย (1+3)</button>
           </div>
         </div>
         <div class="chart-wrap" id="chart-district-pct"></div>
@@ -462,7 +466,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">คำนวณความเร็วสู่เป้าหมาย (Target Pacing / Run-rate)</div>
-            <div class="card-sub">เปรียบเทียบค่าเฉลี่ยรายวันจริง กับอัตราที่ต้องทำต่อวันเพื่อให้ครบเป้า OPD (41,915 คน)</div>
+            <div class="card-sub" id="pacing-sub">เปรียบเทียบค่าเฉลี่ยรายวันจริง กับอัตราที่ต้องทำต่อวันเพื่อให้ครบเป้า 5% (ฐานทะเบียนราษฎร์ 41,914 คน)</div>
           </div>
           <div class="no-print" style="display:flex;align-items:center;gap:6px;font-size:12px;">
             <label for="pacing-end-date" style="color:#64748b">วันสิ้นสุดเป้า:</label>
@@ -850,16 +854,50 @@ function switchTab(id) {
 }
 document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
+// Helper for currently selected base & target %
+function getActiveTargetCtx() {
+  const pctVal = (typeof hdcTargetPct === 'number' && hdcTargetPct > 0) ? hdcTargetPct : 5;
+  const rate = pctVal / 100;
+  const pctLbl = Number.isInteger(pctVal) ? String(pctVal) : String(+pctVal.toFixed(2));
+  const useHdc = (typeof distBase === 'string' && distBase === 'hdc') && D.hdcTargets && D.hdcTargets.districts;
+  const hMap = useHdc ? Object.fromEntries(D.hdcTargets.districts.map(x => [x.name, x])) : {};
+  const totalPop = useHdc ? D.hdcTargets.totalPop : D.meta.populationTarget;
+  const totalTgt = Math.round(totalPop * rate);
+  return {
+    useHdc, rate, pctLbl, hMap, totalPop, totalTgt,
+    baseName: useHdc ? 'HDC ไทย (1+3)' : 'ทะเบียนราษฎร์',
+    baseShort: useHdc ? 'HDC 1+3' : 'ทะเบียนฯ',
+  };
+}
+
+function setGlobalBase(b) {
+  distBase = b;
+  try { localStorage.setItem(DIST_BASE_KEY, b); } catch (_) {}
+  document.getElementById('dist-base-reg')?.classList.toggle('primary', b === 'reg');
+  document.getElementById('dist-base-hdc')?.classList.toggle('primary', b === 'hdc');
+  document.querySelectorAll('.ov-base-btn').forEach(btn => btn.classList.toggle('primary', btn.dataset.base === b));
+  renderOverview();
+  renderPacing();
+  renderDistrictsTable();
+}
+
 // ============ TAB 1: OVERVIEW ============
 function renderOverview() {
   const hs = D.healthSummary;
   const opd = D.opd.summary;
   const er = D.er.summary;
-  const pctOpdTgt = pct(hs.total, D.meta.opdTarget).toFixed(2);
-  const per1k = (hs.total / D.meta.populationTarget * 1000).toFixed(2);
+  const ctx = getActiveTargetCtx();
+  const pctOpdTgt = pct(hs.total, ctx.totalTgt).toFixed(2);
+  const per1k = (hs.total / ctx.totalPop * 1000).toFixed(2);
+
+  document.querySelectorAll('.ov-base-btn').forEach(btn => btn.classList.toggle('primary', btn.dataset.base === (ctx.useHdc ? 'hdc' : 'reg')));
+  const ovTitle = document.getElementById('ov-dist-title');
+  const ovSub = document.getElementById('ov-dist-sub');
+  if (ovTitle) ovTitle.textContent = `ความก้าวหน้ารายอำเภอเทียบเป้า ${ctx.pctLbl}% (ฐาน${ctx.baseName})`;
+  if (ovSub) ovSub.textContent = `ฐาน ${fmt(ctx.totalPop)} คน → เป้า ${fmt(ctx.totalTgt)} คน · สลับฐานได้ทันที (ซิงค์กับแท็บ "รายอำเภอ" และค่า % ในแท็บ HDC)`;
 
   const kpis = [
-    { label: 'ลงทะเบียนตรวจสุขภาพสะสม', val: fmt(hs.total), foot: `<span class="badge b-green">+${fmt(hs.total - hs.oldTotal)} จาก 14:23 น.</span> <span>เป้า OPD ${pctOpdTgt}% (${per1k}/1,000 ปชก.)</span>`, color: '#0f766e' },
+    { label: 'ลงทะเบียนตรวจสุขภาพสะสม', val: fmt(hs.total), foot: `<span class="badge b-green">+${fmt(hs.total - hs.oldTotal)} จากรอบก่อนหน้า</span> <span>เป้า${ctx.baseShort} ${ctx.pctLbl}%: ${pctOpdTgt}% (${per1k}/1,000 ปชก.)</span>`, color: '#0f766e' },
     { label: 'ใช้งานจริง (Active)', val: fmt(hs.active), foot: `<span class="badge b-teal">${pct(hs.active, hs.total).toFixed(1)}%</span> <span>รพ. ${fmt(hs.hospital_total)} · รพ.สต. ${fmt(hs.pcu_total)}</span>`, color: '#059669' },
     { label: 'ยกเลิก (Cancelled)', val: fmt(hs.cancelled), foot: `<span class="badge b-amber">${pct(hs.cancelled, hs.total).toFixed(1)}%</span> <span>วันนี้ยกเลิก ${hs.today_cancelled} คน</span>`, color: '#d97706' },
     { label: 'หน่วยบริการที่เข้าร่วม', val: `${hs.units_registered}/${hs.units_total}`, foot: `<span class="badge b-green">ครบ 100%</span> <span>${hs.hospital_units} รพ. · ${hs.pcu_units} รพ.สต.</span>`, color: '#0284c7' },
@@ -932,9 +970,19 @@ function renderOverview() {
     </div>
   `).join('');
 
-  // District % bar chart
-  const ds = [...D.districts].sort((a,b) => b.pct_target - a.pct_target);
-  const dW = 640, dRow = 26, dH = ds.length * dRow + 24, dpl = 122, dpr = 64;
+  // District % bar chart (synced with selected base & %)
+  const ds = D.districts.map(d => {
+    const pop = ctx.useHdc && ctx.hMap[d.name] ? ctx.hMap[d.name].pop_total : d.population;
+    const tgt = Math.round(pop * ctx.rate);
+    return {
+      ...d,
+      pop_show: pop,
+      tgt_show: tgt,
+      pct_target: tgt ? Number((d.total / tgt * 100).toFixed(2)) : 0,
+      per1000: pop ? Number((d.total / pop * 1000).toFixed(2)) : 0,
+    };
+  }).sort((a,b) => b.pct_target - a.pct_target);
+  const dW = 640, dRow = 26, dH = ds.length * dRow + 24, dpl = 122, dpr = 104;
   const maxPct = Math.max(...ds.map(d => d.pct_target), 1);
   let dbars = '';
   ds.forEach((d, i) => {
@@ -942,7 +990,7 @@ function renderOverview() {
     const w = (d.pct_target / maxPct) * (dW - dpl - dpr);
     const col = d.pct_target >= 4 ? '#0f766e' : d.pct_target >= 1.5 ? '#0284c7' : d.pct_target >= 0.8 ? '#f59e0b' : '#e11d48';
     dbars += `<g style="cursor:pointer" onclick="filterUnitsByDistrict('${d.name}')"
-      onmousemove="showTip(event, '<b>อ.${d.name}</b><br>ลงทะเบียน: <b>${d.total}</b> คน (เดิม ${d.old_total}, +${d.diff_total})<br>เป้า OPD: ${fmt(d.opdTarget)} (${d.pct_target}%)<br>ต่อ 1,000 ปชก.: ${d.per1000}')" onmouseleave="hideTip()">
+      onmousemove="showTip(event, '<b>อ.${d.name}</b><br>ลงทะเบียน: <b>${d.total}</b> คน (รอบก่อน ${d.old_total}, +${d.diff_total})<br>เป้า ${ctx.pctLbl}% ${ctx.baseShort}: ${fmt(d.tgt_show)} (${d.pct_target}%)<br>ต่อ 1,000 ปชก.: ${d.per1000}')" onmouseleave="hideTip()">
       <text x="${dpl-8}" y="${y+14}" text-anchor="end" font-size="12" fill="#1e293b" font-weight="${i<3?'600':'400'}">${d.name}</text>
       <rect x="${dpl}" y="${y+3}" width="${dW-dpl-dpr}" height="15" rx="4" fill="#f1f5f9"/>
       <rect x="${dpl}" y="${y+3}" width="${Math.max(w,2)}" height="15" rx="4" fill="${col}"/>
@@ -1116,17 +1164,14 @@ function initDistBaseControls() {
   } catch (_) {}
   const btnReg = document.getElementById('dist-base-reg');
   const btnHdc = document.getElementById('dist-base-hdc');
-  const setBase = (b) => {
-    distBase = b;
-    try { localStorage.setItem(DIST_BASE_KEY, b); } catch (_) {}
-    btnReg?.classList.toggle('primary', b === 'reg');
-    btnHdc?.classList.toggle('primary', b === 'hdc');
-    renderDistrictsTable();
-  };
-  btnReg?.addEventListener('click', () => setBase('reg'));
-  btnHdc?.addEventListener('click', () => setBase('hdc'));
+  btnReg?.addEventListener('click', () => setGlobalBase('reg'));
+  btnHdc?.addEventListener('click', () => setGlobalBase('hdc'));
+  document.querySelectorAll('.ov-base-btn').forEach(btn => {
+    btn.addEventListener('click', () => setGlobalBase(btn.dataset.base));
+  });
   btnReg?.classList.toggle('primary', distBase === 'reg');
   btnHdc?.classList.toggle('primary', distBase === 'hdc');
+  document.querySelectorAll('.ov-base-btn').forEach(btn => btn.classList.toggle('primary', btn.dataset.base === distBase));
 }
 
 function renderDistrictsTable() {
@@ -1346,6 +1391,8 @@ function initHdcControls() {
         try { localStorage.setItem(HDC_PCT_KEY, String(v)); } catch (_) {}
         renderHdcTab();
         renderDistrictsTable();
+        renderOverview();
+        renderPacing();
       }
     });
   }
@@ -1357,6 +1404,8 @@ function initHdcControls() {
       try { localStorage.setItem(HDC_PCT_KEY, String(v)); } catch (_) {}
       renderHdcTab();
       renderDistrictsTable();
+      renderOverview();
+      renderPacing();
     });
   });
   const btns = { pct: 'hdc-mode-pct', ratio: 'hdc-mode-ratio', pop: 'hdc-mode-pop' };
@@ -1788,11 +1837,14 @@ function recordHistorySnapshot(at, hs) {
 function renderPacing() {
   const panel = document.getElementById('pacing-panel');
   if (!panel) return;
+  const ctx = getActiveTargetCtx();
   const endInput = document.getElementById('pacing-end-date');
   const endStr = endInput ? endInput.value : '2027-09-30';
-  const target = D.meta.opdTarget || 41915;
+  const target = ctx.totalTgt;
   const cur = D.healthSummary.total;
   const remaining = Math.max(0, target - cur);
+  const pSub = document.getElementById('pacing-sub');
+  if (pSub) pSub.textContent = `เปรียบเทียบค่าเฉลี่ยรายวันจริง กับอัตราที่ต้องทำต่อวันเพื่อให้ครบเป้า ${ctx.pctLbl}% (ฐาน${ctx.baseName} ${fmt(target)} คน)`;
 
   // Reference "as of" date from latest health dateEnd / trendDays
   const refStr = (D.trendDays && D.trendDays.length) ? D.trendDays[D.trendDays.length - 1].date : (D.meta.dateEnd || '2026-12-25');
@@ -1815,7 +1867,7 @@ function renderPacing() {
   panel.innerHTML = `
     <div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
-        <span>ความคืบหน้าเทียบเป้า OPD (<strong>${fmt(cur)}</strong> / ${fmt(target)} คน)</span>
+        <span>ความคืบหน้าเทียบเป้า ${ctx.pctLbl}% ${ctx.baseShort} (<strong>${fmt(cur)}</strong> / ${fmt(target)} คน)</span>
         <span><strong>${pctDone}%</strong> ${statusBadge}</span>
       </div>
       <div class="bar-bg" style="height:12px"><div class="bar-fill" style="width:${Math.min(Number(pctDone),100)}%;background:linear-gradient(90deg,#0f766e,#0284c7)"></div></div>
