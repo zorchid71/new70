@@ -379,7 +379,6 @@
         <div class="subtitle">Dashboard บูรณาการข้อมูลลงทะเบียนตรวจสุขภาพ (19 หน่วยบริการ) และระยะเวลารอคอย OPD / ER</div>
       </div>
       <div class="meta-pills">
-        <span class="pill" id="pill-web-updated">อัปเดตเว็บล่าสุด: 25 ธ.ค. 2569 · 21:52 น.</span>
         <span class="pill live" id="pill-health-time">ตรวจสุขภาพ: 25 ธ.ค. 2569 (20:30 น.)</span>
         <span class="pill">OPD/ER: 25 ธ.ค. 2569 (14:16 น.)</span>
         <span class="pill" id="pill-unit-count">19 / 19 หน่วยบริการ</span>
@@ -437,7 +436,7 @@
       <div class="card col-7">
         <div class="card-header">
           <div>
-            <div class="card-title">ความก้าวหน้ารายอำเภอเทียบเป้าหมาย OPD (%)</div>
+            <div class="card-title">ความก้าวหน้ารายอำเภอเทียบเป้าหมาย (%)</div>
             <div class="card-sub">ใช้การจับคู่อำเภอที่ถูกต้องตาม MOPH ERP (แก้ รพ.ไทรโยค/ศรีสวัสดิ์/หนองปรือ แล้ว)</div>
           </div>
         </div>
@@ -708,7 +707,7 @@
 
   <div class="footer">
     แหล่งข้อมูล: Doctor-Assist (HEALTH CHECKUP 2570) · MOPH ERP (OPD/ER Service Time Overview) · จังหวัดกาญจนบุรี
-    <div id="footer-web-updated" style="margin-top:4px;font-weight:500;color:#475569">อัปเดตหน้าเว็บล่าสุด: 25 ธ.ค. 2569 เวลา 21:52 น.</div>
+    <div id="footer-web-updated" style="margin-top:4px;font-weight:500;color:#475569">อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ 25 ธ.ค. 2569 เวลา 20:30 น. · OPD/ER 25 ธ.ค. 2569 เวลา 14:16 น.</div>
   </div>
 </main>
 
@@ -1345,6 +1344,8 @@ function updateHeaderPills(isCustom = false) {
   const dt = D.meta.healthPulledLatest || D.meta.dateEnd || '';
   document.getElementById('pill-health-time').textContent = `ตรวจสุขภาพ: ${dt}${isCustom ? ' (นำเข้า)' : ''}`;
   document.getElementById('pill-unit-count').textContent = `${hs.units_registered} / ${hs.units_total} หน่วยบริการ`;
+  const ft = document.getElementById('footer-web-updated');
+  if (ft) ft.textContent = `อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ ${dt} น. · OPD/ER ${D.meta.opdErPulled || '2026-12-25 14:16'} น.`;
 }
 
 function applyImportedJSON(raw) {
