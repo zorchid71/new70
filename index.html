@@ -49,20 +49,21 @@
     z-index: 40;
   }
   .topbar-inner { max-width: 1440px; margin: 0 auto; }
-  .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; }
-  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
-  .brand .subtitle { font-size: 13px; opacity: .9; margin-top: 2px; }
-  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; }
+  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .brand .subtitle { font-size: 12.5px; opacity: .9; margin-top: 2px; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
   .pill {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
-    padding: 4px 11px;
+    padding: 4px 9px;
     border-radius: 999px;
     background: rgba(255,255,255,.18);
     backdrop-filter: blur(4px);
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
   }
   .pill.live::before {
     content: '';
@@ -76,15 +77,16 @@
     background: rgba(255,255,255,.22);
     color: #fff;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 5px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     cursor: pointer;
     transition: all .15s;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    white-space: nowrap;
   }
   .pill-btn:hover { background: rgba(255,255,255,.35); }
   .pill-btn.warn { background: rgba(244,63,94,.85); border-color: rgba(255,255,255,.4); }
@@ -426,7 +428,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">หน่วยบริการที่เพิ่มขึ้นมากที่สุด</div>
-            <div class="card-sub">เทียบระหว่าง 14:23 น. → 20:30 น. (คลิกเพื่อดูรายละเอียด)</div>
+            <div class="card-sub">เทียบรอบก่อนหน้า → ล่าสุด (คลิกเพื่อดูรายละเอียด)</div>
           </div>
         </div>
         <div id="top-movers"></div>
@@ -437,8 +439,8 @@
       <div class="card col-7">
         <div class="card-header">
           <div>
-            <div class="card-title">ความก้าวหน้ารายอำเภอเทียบเป้าหมาย (%)</div>
-            <div class="card-sub">ใช้การจับคู่อำเภอที่ถูกต้องตาม MOPH ERP (แก้ รพ.ไทรโยค/ศรีสวัสดิ์/หนองปรือ แล้ว)</div>
+            <div class="card-title">ความก้าวหน้ารายอำเภอเทียบเป้า 5% (ฐานทะเบียนราษฎร์)</div>
+            <div class="card-sub">ฐาน 838,285 คน · ดูเทียบฐาน HDC ไทย (1,3) และกลุ่มวัยได้ที่แท็บ "เป้าหมายรายกลุ่มวัย (HDC)"</div>
           </div>
         </div>
         <div class="chart-wrap" id="chart-district-pct"></div>
@@ -515,8 +517,8 @@
               <th data-k="name">หน่วยบริการ</th>
               <th data-k="district">อำเภอ</th>
               <th data-k="splevel" class="center">ระดับ</th>
-              <th data-k="old_total" class="num">เดิม 14:23</th>
-              <th data-k="total" class="num">ล่าสุด 20:30</th>
+              <th data-k="old_total" class="num">รอบก่อนหน้า</th>
+              <th data-k="total" class="num">ล่าสุด</th>
               <th data-k="diff_total" class="num">เพิ่ม</th>
               <th data-k="active" class="num">ใช้งานจริง</th>
               <th data-k="cancelled" class="num">ยกเลิก (%)</th>
@@ -542,15 +544,20 @@
     <div class="notice info">
       <div>📌</div>
       <div>
-        <strong>แก้ไขการจับคู่อำเภอเรียบร้อยแล้ว:</strong> ยืนยันจากฐานข้อมูล MOPH ERP (`district_name`) — รพ.สมเด็จพระปิยมหาราชรมณียเขต (11279) = <strong>ไทรโยค</strong>, รพ.ท่ากระดาน (11281) = <strong>ศรีสวัสดิ์</strong>, รพ.สถานพระบารมี (11288) = <strong>หนองปรือ</strong>
+        <strong>แก้ไขการจับคู่อำเภอเรียบร้อยแล้ว:</strong> ยืนยันจากฐานข้อมูล MOPH ERP (<code>district_name</code>) — รพ.สมเด็จพระปิยมหาราชรมณียเขต (11279) = <strong>ไทรโยค</strong>, รพ.ท่ากระดาน (11281) = <strong>ศรีสวัสดิ์</strong>, รพ.สถานพระบารมี (11288) = <strong>หนองปรือ</strong>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">สรุปผลการดำเนินงานรายอำเภอ (13 อำเภอ)</div>
-          <div class="card-sub">คลิกที่อำเภอเพื่อกรองดูหน่วยบริการทั้งหมดในอำเภอนั้น</div>
+          <div class="card-title" id="dist-card-title">สรุปผลการดำเนินงานรายอำเภอ — ฐานทะเบียนราษฎร์ (13 อำเภอ)</div>
+          <div class="card-sub" id="dist-card-sub">เทียบเป้า 5% จากทะเบียนราษฎร์ (838,285 คน) · คลิกที่อำเภอเพื่อกรองหน่วยบริการ</div>
+        </div>
+        <div class="controls no-print" style="margin:0;gap:6px">
+          <span style="font-size:12px;color:#64748b;font-weight:600">ฐานประชากร:</span>
+          <button type="button" class="btn primary" id="dist-base-reg" style="padding:5px 10px;font-size:12px">ทะเบียนราษฎร์</button>
+          <button type="button" class="btn" id="dist-base-hdc" style="padding:5px 10px;font-size:12px">HDC ไทย (1+3)</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -559,17 +566,17 @@
             <tr>
               <th data-k="name">อำเภอ</th>
               <th data-k="units" class="center">หน่วยบริการ</th>
-              <th data-k="population" class="num">ประชากรเป้า</th>
-              <th data-k="opdTarget" class="num">เป้า OPD</th>
-              <th data-k="old_total" class="num">เดิม 14:23</th>
-              <th data-k="total" class="num">ล่าสุด 20:30</th>
+              <th data-k="population" class="num" id="dist-th-pop">ทะเบียนราษฎร์</th>
+              <th data-k="opdTarget" class="num" id="dist-th-tgt">เป้า 5% (ทะเบียนฯ)</th>
+              <th data-k="old_total" class="num">รอบก่อนหน้า</th>
+              <th data-k="total" class="num">ล่าสุด</th>
               <th data-k="diff_total" class="num">เพิ่ม</th>
               <th data-k="active" class="num">ใช้งานจริง</th>
               <th data-k="cancelled" class="num">ยกเลิก</th>
-              <th data-k="pct_target">ความก้าวหน้า (% เป้า OPD)</th>
+              <th data-k="pct_target" id="dist-th-pct">% เป้าทะเบียนฯ</th>
               <th data-k="per1000" class="num">ต่อ 1,000 ปชก.</th>
-              <th data-k="opd_cases" class="num">เคส OPD</th>
-              <th data-k="er_cases" class="num">เคส ER</th>
+              <th data-k="opd_cases" class="num" title="ปริมาณบริการ OPD จาก MOPH ERP (ไม่เกี่ยวกับเป้าตรวจสุขภาพ)">บริการ OPD</th>
+              <th data-k="er_cases" class="num" title="ปริมาณบริการ ER จาก MOPH ERP (ไม่เกี่ยวกับเป้าตรวจสุขภาพ)">บริการ ER</th>
             </tr>
           </thead>
           <tbody id="districts-tbody"></tbody>
@@ -616,8 +623,8 @@
               <th class="num">เป้าใหม่ <span class="hdc-pct-lbl">5</span>%</th>
               <th class="num">ส่วนต่างฐาน</th>
               <th class="num">ลงทะเบียนจริง</th>
-              <th class="num">% เป้าเดิม</th>
-              <th class="num">% เป้าใหม่</th>
+              <th class="num">% เป้าทะเบียนฯ</th>
+              <th class="num">% เป้า HDC</th>
             </tr>
           </thead>
           <tbody id="hdc-compare-tbody"></tbody>
@@ -650,8 +657,8 @@
               <th class="center">45-59</th>
               <th class="center">60+</th>
               <th class="num">รวมจริง</th>
-              <th class="num">เป้า <span class="hdc-pct-lbl">5</span>%</th>
-              <th class="num">% เป้าใหม่</th>
+              <th class="num">เป้า <span class="hdc-pct-lbl">5</span>% (HDC)</th>
+              <th class="num">% เป้า HDC</th>
             </tr>
           </thead>
           <tbody id="hdc-matrix-tbody"></tbody>
@@ -1099,11 +1106,67 @@ function exportUnitsCSV() {
 
 // ============ TAB 3: DISTRICTS ============
 let distSort = { k: 'pct_target', dir: -1 };
+let distBase = 'reg';
+const DIST_BASE_KEY = 'newyear70_dist_base_v1';
+
+function initDistBaseControls() {
+  try {
+    const saved = localStorage.getItem(DIST_BASE_KEY);
+    if (saved === 'reg' || saved === 'hdc') distBase = saved;
+  } catch (_) {}
+  const btnReg = document.getElementById('dist-base-reg');
+  const btnHdc = document.getElementById('dist-base-hdc');
+  const setBase = (b) => {
+    distBase = b;
+    try { localStorage.setItem(DIST_BASE_KEY, b); } catch (_) {}
+    btnReg?.classList.toggle('primary', b === 'reg');
+    btnHdc?.classList.toggle('primary', b === 'hdc');
+    renderDistrictsTable();
+  };
+  btnReg?.addEventListener('click', () => setBase('reg'));
+  btnHdc?.addEventListener('click', () => setBase('hdc'));
+  btnReg?.classList.toggle('primary', distBase === 'reg');
+  btnHdc?.classList.toggle('primary', distBase === 'hdc');
+}
+
 function renderDistrictsTable() {
-  const rows = [...D.districts].sort((a,b) => {
+  const rate = (typeof hdcTargetPct === 'number' ? hdcTargetPct : 5) / 100;
+  const pctLbl = Number.isInteger(rate * 100) ? String(rate * 100) : String(+(rate * 100).toFixed(2));
+  const useHdc = distBase === 'hdc' && D.hdcTargets && D.hdcTargets.districts;
+  const hMap = useHdc ? Object.fromEntries(D.hdcTargets.districts.map(x => [x.name, x])) : {};
+
+  // Update dynamic titles & headers
+  const baseName = useHdc ? 'HDC ไทย (1+3)' : 'ทะเบียนราษฎร์';
+  const baseShort = useHdc ? 'HDC 1+3' : 'ทะเบียนฯ';
+  const totPop = useHdc ? D.hdcTargets.totalPop : D.meta.populationTarget;
+  const totTgt = Math.round(totPop * rate);
+
+  const titleEl = document.getElementById('dist-card-title');
+  const subEl = document.getElementById('dist-card-sub');
+  if (titleEl) titleEl.textContent = `สรุปผลการดำเนินงานรายอำเภอ — ฐาน${baseName} (13 อำเภอ)`;
+  if (subEl) subEl.textContent = `เทียบเป้า ${pctLbl}% (ปรับค่า % ได้ที่แท็บ "เป้าหมายรายกลุ่มวัย (HDC)") · รวมฐาน ${fmt(totPop)} คน → เป้า ${fmt(totTgt)} คน · คลิกที่อำเภอเพื่อกรองหน่วยบริการ`;
+  const thPop = document.getElementById('dist-th-pop');
+  const thTgt = document.getElementById('dist-th-tgt');
+  const thPct = document.getElementById('dist-th-pct');
+  if (thPop) thPop.textContent = baseName;
+  if (thTgt) thTgt.textContent = `เป้า ${pctLbl}% (${baseShort})`;
+  if (thPct) thPct.textContent = `% เป้า ${baseShort}`;
+
+  const rows = D.districts.map(d => {
+    const pop = useHdc && hMap[d.name] ? hMap[d.name].pop_total : d.population;
+    const tgt = Math.round(pop * rate);
+    return {
+      ...d,
+      population: pop,
+      opdTarget: tgt,
+      pct_target: tgt ? Number((d.total / tgt * 100).toFixed(2)) : 0,
+      per1000: pop ? Number((d.total / pop * 1000).toFixed(2)) : 0,
+    };
+  }).sort((a,b) => {
     const va = a[distSort.k], vb = b[distSort.k];
     return typeof va === 'string' ? va.localeCompare(vb,'th') * distSort.dir : (va - vb) * distSort.dir;
   });
+
   const maxP = Math.max(...rows.map(d => d.pct_target), 1);
   document.getElementById('districts-tbody').innerHTML = rows.map(d => `
     <tr class="clickable" onclick="filterUnitsByDistrict('${d.name}')">
@@ -1129,15 +1192,15 @@ function renderDistrictsTable() {
   `).join('') + `<tr class="total-row">
     <td>รวมจังหวัด</td>
     <td class="center">19</td>
-    <td class="num">${fmt(D.meta.populationTarget)}</td>
-    <td class="num">${fmt(D.meta.opdTarget)}</td>
+    <td class="num">${fmt(totPop)}</td>
+    <td class="num">${fmt(totTgt)}</td>
     <td class="num">${D.healthSummary.oldTotal}</td>
     <td class="num">${D.healthSummary.total}</td>
     <td class="num" style="color:#059669">+${D.healthSummary.total - D.healthSummary.oldTotal}</td>
     <td class="num">${D.healthSummary.active}</td>
     <td class="num">${D.healthSummary.cancelled}</td>
-    <td><strong>${pct(D.healthSummary.total, D.meta.opdTarget).toFixed(2)}%</strong></td>
-    <td class="num">${(D.healthSummary.total/D.meta.populationTarget*1000).toFixed(2)}</td>
+    <td><strong>${pct(D.healthSummary.total, totTgt).toFixed(2)}%</strong></td>
+    <td class="num">${(D.healthSummary.total/totPop*1000).toFixed(2)}</td>
     <td class="num">${fmt(D.opd.summary.cases)}</td>
     <td class="num">${fmt(D.er.summary.cases)}</td>
   </tr>`;
@@ -1282,6 +1345,7 @@ function initHdcControls() {
         hdcTargetPct = v;
         try { localStorage.setItem(HDC_PCT_KEY, String(v)); } catch (_) {}
         renderHdcTab();
+        renderDistrictsTable();
       }
     });
   }
@@ -1292,6 +1356,7 @@ function initHdcControls() {
       if (pctInp) pctInp.value = v;
       try { localStorage.setItem(HDC_PCT_KEY, String(v)); } catch (_) {}
       renderHdcTab();
+      renderDistrictsTable();
     });
   });
   const btns = { pct: 'hdc-mode-pct', ratio: 'hdc-mode-ratio', pop: 'hdc-mode-pop' };
@@ -1905,6 +1970,7 @@ function initImportUI() {
 const loadedCustom = initImportUI();
 initProgressControls();
 initHdcControls();
+initDistBaseControls();
 renderOverview();
 renderPacing();
 renderHistory();
