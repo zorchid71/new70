@@ -448,10 +448,10 @@
       </div>
       <div class="meta-pills">
         <span class="pill live" id="pill-health-time">ตรวจสุขภาพ: 25 ธ.ค. 2569 (20:30 น.)</span>
-        <span class="pill">OPD/ER: 25 ธ.ค. 2569 (14:16 น.)</span>
+        <span class="pill" id="pill-opder-time">OPD/ER: 25 ธ.ค. 2569 (14:16 น.)</span>
         <span class="pill" id="pill-unit-count">19 / 19 หน่วยบริการ</span>
         <input type="file" id="import-json-input" accept=".json,application/json" style="display:none">
-        <button type="button" class="pill-btn" id="btn-import-json" title="นำเข้าไฟล์ health-latest.json หรือ data-health-agegroups.json">⬆ นำเข้า JSON ใหม่</button>
+        <button type="button" class="pill-btn" id="btn-import-json" title="นำเข้าไฟล์ health-latest.json (ตรวจสุขภาพ) หรือ opder-latest.json (OPD/ER)">⬆ นำเข้า JSON ใหม่</button>
         <button type="button" class="pill-btn" id="btn-print-pdf" title="พิมพ์หรือบันทึกเป็น PDF สำหรับรายงานผู้บริหาร">🖨 พิมพ์ / PDF</button>
       </div>
     </div>
@@ -758,6 +758,30 @@
 
   <!-- TAB 4: OPD & ER -->
   <section id="tab-opder" class="tab-panel">
+    <div class="card" id="region5-opder-section" style="margin-bottom:16px">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="r5-opder-title">ระยะเวลารอคอย OPD เขตสุขภาพที่ 5 (8 จังหวัด)</div>
+          <div class="card-sub" id="r5-opder-sub">เปรียบเทียบระยะเวลารับบริการเฉลี่ยและอัตราผ่านเกณฑ์ ≤120 นาที · ไฮไลต์จังหวัดกาญจนบุรี</div>
+        </div>
+        <div class="r5-summary-pills">
+          <span class="badge b-teal" id="r5-opder-total-badge">เขต 5: —</span>
+          <span class="badge b-blue" id="r5-opder-kan-badge">กาญจนบุรี: —</span>
+          <div class="controls no-print" style="margin:0;gap:4px">
+            <button type="button" class="btn primary r5-opder-mode-btn" data-mode="opd" style="padding:4px 10px;font-size:11.5px">OPD</button>
+            <button type="button" class="btn r5-opder-mode-btn" data-mode="er" style="padding:4px 10px;font-size:11.5px">ER</button>
+            <select id="r5-opder-sort" class="select" style="padding:4px 8px;font-size:11.5px">
+              <option value="avg_asc">เรียง: เวลาเฉลี่ยน้อย→มาก</option>
+              <option value="pct_desc">เรียง: ผ่าน ≤120น. มาก→น้อย</option>
+              <option value="cases_desc">เรียง: จำนวนเคสมาก→น้อย</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="r5-grid" id="region5-opder-cards"></div>
+      <div class="r5-note" id="r5-opder-note" style="display:none"></div>
+    </div>
+
     <div class="notice">
       <div>⚠️</div>
       <div>
@@ -1699,7 +1723,200 @@ function initHdcControls() {
 }
 
 // ============ TAB 4: OPD & ER ============
+let r5OpdErMode = 'opd';
+let r5OpdErSort = 'avg_asc';
+
+function initRegion5OpdErControls() {
+  document.querySelectorAll('.r5-opder-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      r5OpdErMode = btn.dataset.mode;
+      document.querySelectorAll('.r5-opder-mode-btn').forEach(b => b.classList.toggle('primary', b.dataset.mode === r5OpdErMode));
+      renderRegion5OpdEr();
+    });
+  });
+  const sel = document.getElementById('r5-opder-sort');
+  if (sel) {
+    sel.addEventListener('change', () => {
+      r5OpdErSort = sel.value;
+      renderRegion5OpdEr();
+    });
+  }
+}
+
+function getRegion5OpdErProvinces(mode) {
+  const bucket = D.region5OpdEr && D.region5OpdEr[mode];
+  const rawList = (bucket && Array.isArray(bucket.provinces)) ? bucket.provinces : [];
+  const byCode = Object.fromEntries(rawList.map(p => [String(p.code || '').padStart(2, '0'), p]));
+  const byName = Object.fromEntries(rawList.map(p => [String(p.name || '').replace(/^จังหวัด\s*/, ''), p]));
+  const kanSum = mode === 'er' ? D.er.summary : D.opd.summary;
+
+  return REGION5_META.map(m => {
+    const found = byCode[m.code] || byName[m.name];
+    if (found && found.cases != null) {
+      return {
+        code: m.code,
+        name: m.name,
+        hospital_count: found.hospital_count ?? null,
+        cases: Number(found.cases),
+        avg_usage: found.avg_usage != null ? Number(found.avg_usage) : null,
+        within_target_percent: found.within_target_percent != null ? Number(found.within_target_percent) : null,
+        avg_screen_wait: found.avg_screen_wait != null ? Number(found.avg_screen_wait) : null,
+        avg_doctor_wait: found.avg_doctor_wait != null ? Number(found.avg_doctor_wait) : null,
+        avg_doctor: found.avg_doctor != null ? Number(found.avg_doctor) : null,
+        avg_drug: found.avg_drug != null ? Number(found.avg_drug) : null,
+        avg_lab: found.avg_lab != null ? Number(found.avg_lab) : null,
+        avg_xray: found.avg_xray != null ? Number(found.avg_xray) : null,
+        complete_percent: found.complete_percent != null ? Number(found.complete_percent) : null,
+        admit_percent: found.admit_percent != null ? Number(found.admit_percent) : null,
+      };
+    }
+    if (m.name === 'กาญจนบุรี' && kanSum) {
+      return {
+        code: m.code,
+        name: m.name,
+        hospital_count: kanSum.hospital_count ?? null,
+        cases: Number(kanSum.cases ?? 0),
+        avg_usage: kanSum.avg_usage != null ? Number(kanSum.avg_usage) : null,
+        within_target_percent: kanSum.within_target_percent != null ? Number(kanSum.within_target_percent) : null,
+        avg_screen_wait: kanSum.avg_screen_wait != null ? Number(kanSum.avg_screen_wait) : null,
+        avg_doctor_wait: kanSum.avg_doctor_wait != null ? Number(kanSum.avg_doctor_wait) : null,
+        avg_doctor: kanSum.avg_doctor != null ? Number(kanSum.avg_doctor) : null,
+        avg_drug: kanSum.avg_drug != null ? Number(kanSum.avg_drug) : null,
+        avg_lab: kanSum.avg_lab != null ? Number(kanSum.avg_lab) : null,
+        avg_xray: kanSum.avg_xray != null ? Number(kanSum.avg_xray) : null,
+        complete_percent: kanSum.complete_percent != null ? Number(kanSum.complete_percent) : null,
+        admit_percent: kanSum.admit_percent != null ? Number(kanSum.admit_percent) : null,
+      };
+    }
+    return { code: m.code, name: m.name, cases: null };
+  });
+}
+
+function renderRegion5OpdEr() {
+  const grid = document.getElementById('region5-opder-cards');
+  if (!grid) return;
+
+  const isEr = r5OpdErMode === 'er';
+  const modeLabel = isEr ? 'ER (ห้องฉุกเฉิน)' : 'OPD (ผู้ป่วยนอก)';
+  const list = getRegion5OpdErProvinces(r5OpdErMode);
+  const valid = list.filter(p => p.cases != null);
+  const hasOtherProvs = valid.length > 1;
+  const r5Sum = D.region5OpdEr && D.region5OpdEr[r5OpdErMode]?.summary;
+
+  // Rank by avg_usage ascending (fastest wait = #1)
+  const ranked = [...list].sort((a, b) => {
+    if (a.avg_usage == null && b.avg_usage == null) return a.name.localeCompare(b.name, 'th');
+    if (a.avg_usage == null) return 1;
+    if (b.avg_usage == null) return -1;
+    if (a.avg_usage !== b.avg_usage) return a.avg_usage - b.avg_usage;
+    return (b.within_target_percent ?? -1) - (a.within_target_percent ?? -1);
+  });
+  const rankMap = {};
+  ranked.forEach((p, idx) => { rankMap[p.name] = p.avg_usage != null ? (idx + 1) : null; });
+
+  // Display sort
+  const display = [...list].sort((a, b) => {
+    if (a.cases == null && b.cases == null) return a.name.localeCompare(b.name, 'th');
+    if (a.cases == null) return 1;
+    if (b.cases == null) return -1;
+    if (r5OpdErSort === 'pct_desc') return (b.within_target_percent ?? -1) - (a.within_target_percent ?? -1);
+    if (r5OpdErSort === 'cases_desc') return (b.cases ?? -1) - (a.cases ?? -1);
+    return (a.avg_usage ?? 99999) - (b.avg_usage ?? 99999);
+  });
+
+  const titleEl = document.getElementById('r5-opder-title');
+  const subEl = document.getElementById('r5-opder-sub');
+  const totBadge = document.getElementById('r5-opder-total-badge');
+  const kanBadge = document.getElementById('r5-opder-kan-badge');
+  const noteEl = document.getElementById('r5-opder-note');
+
+  if (titleEl) titleEl.textContent = `ระยะเวลารอคอย ${modeLabel} เขตสุขภาพที่ 5 (8 จังหวัด)`;
+  if (hasOtherProvs) {
+    const totCases = r5Sum?.cases ?? valid.reduce((s, p) => s + p.cases, 0);
+    const avgReg = r5Sum?.avg_usage != null ? fmt1(r5Sum.avg_usage) : '—';
+    const pctReg = r5Sum?.within_target_percent != null ? `${r5Sum.within_target_percent}%` : '—';
+    const kan = list.find(p => p.name === 'กาญจนบุรี');
+    const kanRank = rankMap['กาญจนบุรี'];
+    const pulledAt = D.region5OpdEr?.pulledAt || D.meta.opdErPulled || '';
+    if (totBadge) totBadge.textContent = `เขต 5: ${fmt(totCases)} เคส · เฉลี่ย ${avgReg} น. (≤120น. ${pctReg})`;
+    if (kanBadge) kanBadge.textContent = `กาญจนบุรี: อันดับ #${kanRank}/${valid.length} (${fmt1(kan?.avg_usage)} น.)`;
+    if (subEl) subEl.textContent = `ดึงข้อมูลครบ ${valid.length}/8 จังหวัดจาก MOPH ERP${pulledAt ? ' · อัปเดต ' + pulledAt : ''} · อันดับ #1 = เวลารอคอยเฉลี่ยน้อยที่สุด`;
+  } else {
+    const kan = list.find(p => p.name === 'กาญจนบุรี');
+    if (totBadge) totBadge.textContent = `มีข้อมูล 1/8 จังหวัด (กาญจนบุรี ${fmt(kan?.cases)} เคส)`;
+    if (kanBadge) kanBadge.textContent = `รอนำเข้าข้อมูลอีก 7 จังหวัด`;
+    if (subEl) subEl.textContent = `แสดงครบ 8 จังหวัดเขตสุขภาพที่ 5 อัตโนมัติหลังดึงข้อมูลด้วย pull-opder-console.js`;
+  }
+
+  if (noteEl) {
+    if (!hasOtherProvs) {
+      noteEl.style.display = 'block';
+      noteEl.innerHTML = '💡 <strong>วิธีแสดงข้อมูล OPD/ER ครบทั้ง 8 จังหวัด:</strong> รันไฟล์ <code>pull-opder-console.js</code> ใน Console ของหน้า MOPH ERP (<code>connect.moph.go.th/mopherp</code>) แล้วกดปุ่ม <strong>⬆ นำเข้า JSON ใหม่</strong> ด้านบนขวา';
+    } else if (valid.length < 8) {
+      const missing = list.filter(p => p.cases == null).map(p => p.name).join(', ');
+      noteEl.style.display = 'block';
+      noteEl.innerHTML = `⚠️ ดึงข้อมูลได้ ${valid.length}/8 จังหวัด (ยังไม่มีข้อมูล: ${missing})`;
+    } else {
+      noteEl.style.display = 'none';
+    }
+  }
+
+  grid.innerHTML = display.map(p => {
+    const isKan = p.name === 'กาญจนบุรี';
+    const hasVal = p.cases != null;
+    const rank = rankMap[p.name];
+    const rankCls = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+    const wPct = p.within_target_percent ?? 0;
+    const goodTh = isEr ? 80 : 50;
+    const midTh = isEr ? 65 : 25;
+    const pctBadgeCls = wPct >= goodTh ? 'b-green' : wPct >= midTh ? 'b-amber' : 'b-rose';
+    const barCol = isKan ? '#0f766e' : (wPct >= goodTh ? '#059669' : wPct >= midTh ? '#d97706' : '#e11d48');
+
+    let tipHtml = `<b>จ.${p.name}</b> — ${modeLabel}`;
+    if (hasVal) {
+      tipHtml += `<br>จำนวนเคส: <b>${fmt(p.cases)}</b>${p.hospital_count != null ? ` (${p.hospital_count} รพ.)` : ''}`;
+      tipHtml += `<br>เวลาเฉลี่ยรวม: <b>${fmt1(p.avg_usage)} นาที</b>${hasOtherProvs && rank ? ` (อันดับ #${rank}/8)` : ''}`;
+      tipHtml += `<br>ผ่านเกณฑ์ ≤120 นาที: <b>${p.within_target_percent != null ? p.within_target_percent + '%' : '—'}</b>`;
+      if (p.avg_screen_wait != null) tipHtml += `<br>รอคัดกรอง: ${fmt1(p.avg_screen_wait)} น.`;
+      if (p.avg_doctor_wait != null) tipHtml += ` · รอแพทย์: ${fmt1(p.avg_doctor_wait)} น.`;
+      if (!isEr && p.avg_doctor != null) tipHtml += `<br>พบแพทย์: ${fmt1(p.avg_doctor)} น.${p.avg_drug != null ? ` · รับยา: ${fmt1(p.avg_drug)} น.` : ''}`;
+      if (isEr && p.admit_percent != null) tipHtml += `<br>อัตรา Admit: <b>${p.admit_percent}%</b>`;
+      if (!isEr && p.complete_percent != null) tipHtml += `<br>ข้อมูลครบถ้วน: ${p.complete_percent}%`;
+    } else {
+      tipHtml += `<br>ยังไม่มีข้อมูล — นำเข้าไฟล์ opder-latest.json จาก pull-opder-console.js`;
+    }
+
+    const footRight = isEr
+      ? (p.admit_percent != null ? `Admit ${p.admit_percent}%` : (p.avg_doctor_wait != null ? `รอแพทย์ ${fmt1(p.avg_doctor_wait)} น.` : '—'))
+      : (p.avg_doctor_wait != null ? `รอแพทย์ ${fmt1(p.avg_doctor_wait)} น.` : '—');
+
+    return `
+      <div class="r5-card ${isKan ? 'is-kan' : ''} ${!hasVal ? 'is-empty' : ''}"
+           onmousemove="showTip(event, '${tipHtml.replace(/'/g, "\\'")}')" onmouseleave="hideTip()">
+        <div class="r5-head">
+          <div class="r5-prov">
+            <span class="r5-rank ${rankCls}">${rank ? '#' + rank : '—'}</span>
+            <span class="r5-name">${p.name}</span>
+          </div>
+          ${isKan ? '<span class="badge b-teal">จังหวัดเรา</span>' : (hasVal && p.hospital_count != null ? `<span class="badge b-slate">${p.hospital_count} รพ.</span>` : '')}
+        </div>
+        <div class="r5-val-row">
+          <div class="r5-val">${hasVal ? fmt1(p.avg_usage) : '—'}<span class="r5-unit">${hasVal ? 'นาที' : ''}</span></div>
+          ${hasVal ? `<span class="badge ${pctBadgeCls}">≤120น. ${p.within_target_percent != null ? p.within_target_percent + '%' : '—'}</span>` : '<span class="badge b-slate">รอนำเข้า</span>'}
+        </div>
+        <div class="bar-bg" style="height:6px"><div class="bar-fill" style="width:${hasVal ? Math.min(Math.max(wPct, 2), 100).toFixed(1) : 0}%;background:${barCol}"></div></div>
+        <div class="r5-foot">
+          ${hasVal
+            ? `<span><strong>${fmt(p.cases)}</strong> เคส</span><span>${footRight}</span>`
+            : `<span>รอดึงข้อมูลจาก MOPH ERP</span><span>รหัส ${p.code}</span>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderOpdEr() {
+  renderRegion5OpdEr();
   const os = D.opd.summary, es = D.er.summary;
   const kpis = [
     { label: 'OPD เคสทั้งหมด (16 รพ.)', val: fmt(os.cases), foot: `เฉลี่ย ${os.avg_usage} นาที · ข้อมูลครบ ${os.complete_percent}%`, color: '#0284c7' },
@@ -1792,10 +2009,10 @@ function renderOpdEr() {
     <tr>
       <td><strong>${tNames[t.triage] || t.triage}</strong></td>
       <td class="num">${fmt(t.cases)}</td>
-      <td class="num">${t.avg_usage}</td>
-      <td class="num">${t.avg_er_door}</td>
-      <td class="num"><span class="badge ${t.within_er_door_percent>=50?'b-green':t.within_er_door_percent>=25?'b-amber':'b-rose'}">${t.within_er_door_percent}%</span></td>
-      <td class="num">${t.admit_percent}%</td>
+      <td class="num">${fmt1(t.avg_usage)}</td>
+      <td class="num">${fmt1(t.avg_er_door ?? t.avg_doctor_wait)}</td>
+      <td class="num">${t.within_er_door_percent != null ? `<span class="badge ${t.within_er_door_percent>=50?'b-green':t.within_er_door_percent>=25?'b-amber':'b-rose'}">${t.within_er_door_percent}%</span>` : '—'}</td>
+      <td class="num">${t.admit_percent != null ? t.admit_percent + '%' : '—'}</td>
     </tr>`).join('');
 
   renderOpdTable();
@@ -1847,11 +2064,11 @@ function renderErTable() {
       <td class="num">${fmt(r.cases)}</td>
       <td class="num"><strong>${fmt1(r.avg_usage)}</strong></td>
       <td class="num"><span class="badge ${r.within_target_percent>=80?'b-green':r.within_target_percent>=60?'b-amber':'b-rose'}">${r.within_target_percent}%</span></td>
-      <td class="num" style="font-weight:600;color:${r.avg_er_door>100?'#be123c':'#0f172a'}">${fmt1(r.avg_er_door)}</td>
-      <td class="num">${r.within_er_door_percent}%</td>
+      <td class="num" style="font-weight:600;color:${(r.avg_er_door||0)>100?'#be123c':'#0f172a'}">${fmt1(r.avg_er_door)}</td>
+      <td class="num">${r.within_er_door_percent != null ? r.within_er_door_percent + '%' : '—'}</td>
       <td class="num">${fmt1(r.avg_er_work)}</td>
       <td class="num">${fmt1(r.avg_er_out)}</td>
-      <td class="num" style="${r.admit_percent>=50?'color:#be123c;font-weight:700':''}">${r.admit_percent}%</td>
+      <td class="num" style="${(r.admit_percent||0)>=50?'color:#be123c;font-weight:700':''}">${r.admit_percent != null ? r.admit_percent + '%' : '—'}</td>
     </tr>`).join('');
 }
 document.querySelectorAll('#er-table thead th[data-k]').forEach(th => {
@@ -1973,10 +2190,13 @@ function showImportToast(msg, isErr = false) {
 function updateHeaderPills(isCustom = false) {
   const hs = D.healthSummary;
   const dt = D.meta.healthPulledLatest || D.meta.dateEnd || '';
+  const opdDt = D.meta.opdErPulled || '2026-12-25 14:16';
   document.getElementById('pill-health-time').textContent = `ตรวจสุขภาพ: ${dt}${isCustom ? ' (นำเข้า)' : ''}`;
+  const opdPill = document.getElementById('pill-opder-time');
+  if (opdPill) opdPill.textContent = `OPD/ER: ${opdDt}`;
   document.getElementById('pill-unit-count').textContent = `${hs.units_registered} / ${hs.units_total} หน่วยบริการ`;
   const ft = document.getElementById('footer-web-updated');
-  if (ft) ft.textContent = `อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ ${dt} น. · OPD/ER ${D.meta.opdErPulled || '2026-12-25 14:16'} น.`;
+  if (ft) ft.textContent = `อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ ${dt} น. · OPD/ER ${opdDt} น.`;
 }
 
 function applyImportedJSON(raw) {
@@ -1984,10 +2204,69 @@ function applyImportedJSON(raw) {
   let pulledAt = null;
   let trendDays = null;
 
+  // Format 0: opder-latest.json (from pull-opder-console.js)
+  if (raw && (raw.format === 'newyear70-opder-latest' || (raw.opd && raw.er && raw.hospitals))) {
+    const pAt = raw.pulledAt || new Date().toISOString().slice(0, 19).replace('T', ' ');
+    if (raw.opd && raw.opd.summary) {
+      D.opd = {
+        summary: raw.opd.summary,
+        by_splevel: raw.opd.by_splevel || D.opd.by_splevel || [],
+        weekday: raw.opd.weekday || D.opd.weekday || [],
+        hour: raw.opd.hour || D.opd.hour || [],
+      };
+    }
+    if (raw.er && raw.er.summary) {
+      D.er = {
+        targets: raw.er.targets || D.er.targets || { er_door: 20, er_work: 70, er_out: 30, total: 120 },
+        summary: raw.er.summary,
+        by_triage: raw.er.by_triage || D.er.by_triage || [],
+        by_splevel: raw.er.by_splevel || D.er.by_splevel || [],
+        hour: raw.er.hour || D.er.hour || [],
+      };
+    }
+    let hospUpdated = 0;
+    if (raw.hospitals && typeof raw.hospitals === 'object') {
+      D.units.forEach(u => {
+        const h = raw.hospitals[u.code];
+        if (!h) return;
+        if (h.opd) u.opd = h.opd;
+        if (h.er) u.er = h.er;
+        hospUpdated++;
+      });
+      // Recompute district OPD & ER case counts
+      D.districts.forEach(d => {
+        const du = D.units.filter(u => u.district === d.name);
+        d.opd_cases = du.reduce((s, u) => s + (u.opd?.cases || 0), 0);
+        d.er_cases = du.reduce((s, u) => s + (u.er?.cases || 0), 0);
+      });
+    }
+    let r5OpdCnt = 0, r5ErCnt = 0;
+    if (raw.region5) {
+      D.region5OpdEr = {
+        region: 5,
+        pulledAt: raw.region5.pulledAt || pAt,
+        opd: raw.region5.opd || null,
+        er: raw.region5.er || null,
+      };
+      r5OpdCnt = raw.region5.opd?.provinces?.length || 0;
+      r5ErCnt = raw.region5.er?.provinces?.length || 0;
+    }
+    D.meta.opdErPulled = pAt;
+    return {
+      kind: 'opder',
+      pulledAt: pAt,
+      opdCases: D.opd.summary?.cases || 0,
+      erCases: D.er.summary?.cases || 0,
+      hospUpdated,
+      r5OpdCnt,
+      r5ErCnt,
+    };
+  }
+
   // Format 1: dashboard-data.json (full bundle)
   if (raw && raw.healthSummary && Array.isArray(raw.units) && raw.districts) {
     Object.keys(raw).forEach(k => { D[k] = raw[k]; });
-    return { total: D.healthSummary.total, count: D.units.length, pulledAt: D.meta.healthPulledLatest || 'ล่าสุด' };
+    return { kind: 'health', total: D.healthSummary.total, count: D.units.length, pulledAt: D.meta.healthPulledLatest || 'ล่าสุด' };
   }
   // Format 2: health-latest.json (from pull-health-console.js)
   if (raw && Array.isArray(raw.units) && raw.units.length && raw.units[0].code) {
@@ -2013,7 +2292,7 @@ function applyImportedJSON(raw) {
     pulledAt = (raw.pulledAt || raw.dateEnd || '').slice(0, 16).replace('T', ' ');
     trendDays = raw.provinceSummary?.trend?.days || null;
   } else {
-    throw new Error('ไม่รู้จักรูปแบบไฟล์ JSON — กรุณาใช้ health-latest.json หรือ data-health-agegroups.json');
+    throw new Error('ไม่รู้จักรูปแบบไฟล์ JSON — กรุณาใช้ health-latest.json, opder-latest.json หรือ data-health-agegroups.json');
   }
 
   // Merge incoming units onto existing baseline (keeps district, splevel, OPD & ER data)
@@ -2281,11 +2560,18 @@ function initImportUI() {
       const text = await file.text();
       const raw = JSON.parse(text);
       const res = applyImportedJSON(raw);
-      recordHistorySnapshot(res.pulledAt, D.healthSummary);
+      if (res.kind !== 'opder') {
+        recordHistorySnapshot(res.pulledAt, D.healthSummary);
+      }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (_) {}
       rerenderAll(true);
-      const r5Msg = res.region5Count ? ` · เขต 5 ครบ ${res.region5Count}/8 จว.` : '';
-      showImportToast(`อัปเดตสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน${r5Msg}`);
+      if (res.kind === 'opder') {
+        const r5Info = (res.r5OpdCnt || res.r5ErCnt) ? ` · เขต 5 (OPD ${res.r5OpdCnt} / ER ${res.r5ErCnt} จว.)` : '';
+        showImportToast(`อัปเดต OPD/ER สำเร็จ! OPD ${res.opdCases.toLocaleString('th-TH')} · ER ${res.erCases.toLocaleString('th-TH')} เคส${r5Info}`);
+      } else {
+        const r5Msg = res.region5Count ? ` · เขต 5 ครบ ${res.region5Count}/8 จว.` : '';
+        showImportToast(`อัปเดตสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน${r5Msg}`);
+      }
     } catch (err) {
       showImportToast(`นำเข้าไม่สำเร็จ: ${err.message}`, true);
     } finally {
@@ -2328,6 +2614,7 @@ initProgressControls();
 initHdcControls();
 initDistBaseControls();
 initRegion5Controls();
+initRegion5OpdErControls();
 renderOverview();
 renderRegion5();
 renderPacing();
