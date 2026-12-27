@@ -369,6 +369,72 @@
   .sort-ind { opacity: .45; font-size: 10px; margin-left: 3px; }
   .sort-ind.on { opacity: 1; color: var(--primary); }
   .link-hint { font-size: 11.5px; color: var(--blue); font-weight: 500; }
+
+  /* Region 5 Cards */
+  .r5-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 1080px) { .r5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .r5-grid { grid-template-columns: 1fr; } }
+  .r5-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .r5-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15,23,42,.08);
+    border-color: #cbd5e1;
+  }
+  .r5-card.is-kan {
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+    border: 2px solid var(--primary);
+    box-shadow: 0 4px 14px rgba(15,118,110,.12);
+  }
+  .r5-card.is-empty {
+    border-style: dashed;
+    background: #fcfcfd;
+    opacity: .82;
+  }
+  .r5-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .r5-prov { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .r5-rank {
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #e2e8f0;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .r5-rank.r1 { background: #fef3c7; color: #b45309; }
+  .r5-rank.r2 { background: #e0f2fe; color: #0369a1; }
+  .r5-rank.r3 { background: #ccfbf1; color: #0f766e; }
+  .r5-name { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r5-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  .r5-val { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .r5-card.is-kan .r5-val { color: var(--primary-dark); }
+  .r5-unit { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 3px; }
+  .r5-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); gap: 6px; }
+  .r5-summary-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .r5-note { margin-top: 10px; font-size: 12px; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+  @media print {
+    .r5-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    .r5-card { break-inside: avoid; box-shadow: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -403,6 +469,25 @@
 
   <!-- TAB 1: OVERVIEW -->
   <section id="tab-overview" class="tab-panel active">
+    <div class="card" id="region5-section" style="margin-bottom:18px">
+      <div class="card-header">
+        <div>
+          <div class="card-title">ยอดลงทะเบียนตรวจสุขภาพ เขตสุขภาพที่ 5 (8 จังหวัด)</div>
+          <div class="card-sub" id="r5-sub">เปรียบเทียบยอดจองตรวจสุขภาพทุกจังหวัดในเขตสุขภาพที่ 5 · ไฮไลต์จังหวัดกาญจนบุรี</div>
+        </div>
+        <div class="r5-summary-pills">
+          <span class="badge b-teal" id="r5-total-badge">รวมเขต 5: —</span>
+          <span class="badge b-blue" id="r5-kan-rank-badge">กาญจนบุรี: —</span>
+          <div class="controls no-print" style="margin:0;gap:4px">
+            <button type="button" class="btn primary r5-sort-btn" data-sort="total" style="padding:4px 9px;font-size:11.5px">เรียงยอดสะสม</button>
+            <button type="button" class="btn r5-sort-btn" data-sort="today" style="padding:4px 9px;font-size:11.5px">เรียงยอดวันนี้</button>
+          </div>
+        </div>
+      </div>
+      <div class="r5-grid" id="region5-cards"></div>
+      <div class="r5-note" id="r5-note" style="display:none"></div>
+    </div>
+
     <div class="notice info">
       <div>ℹ️</div>
       <div>
@@ -1038,6 +1123,198 @@ function shortName(n) {
           .replace('ศูนย์บริการสุขภาพชุมชนองค์การบริหารส่วนตำบลท่ามะกา','ศูนย์ฯ อบต.ท่ามะกา')
           .replace('หน่วยบริการปฐมภูมิ','หน่วยปฐมภูมิ')
           .replace('เฉลิมพระเกียรติ 80 พรรษา','ฯ');
+}
+
+// ============ REGION 5 (8 PROVINCES) CARDS ============
+const REGION5_META = [
+  { code: '71', name: 'กาญจนบุรี' },
+  { code: '70', name: 'ราชบุรี' },
+  { code: '73', name: 'นครปฐม' },
+  { code: '72', name: 'สุพรรณบุรี' },
+  { code: '76', name: 'เพชรบุรี' },
+  { code: '77', name: 'ประจวบคีรีขันธ์' },
+  { code: '74', name: 'สมุทรสาคร' },
+  { code: '75', name: 'สมุทรสงคราม' },
+];
+let r5Sort = 'total';
+
+function initRegion5Controls() {
+  document.querySelectorAll('.r5-sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      r5Sort = btn.dataset.sort;
+      document.querySelectorAll('.r5-sort-btn').forEach(b => b.classList.toggle('primary', b.dataset.sort === r5Sort));
+      renderRegion5();
+    });
+  });
+}
+
+function getRegion5Provinces() {
+  const rawList = Array.isArray(D.region5) ? D.region5 : (D.region5 && Array.isArray(D.region5.provinces) ? D.region5.provinces : []);
+  const byName = Object.fromEntries(rawList.map(p => [p.name, p]));
+  const hs = D.healthSummary;
+  return REGION5_META.map(m => {
+    const found = byName[m.name];
+    if (found && found.total != null) {
+      return {
+        code: m.code,
+        name: m.name,
+        total: Number(found.total),
+        active: Number(found.active ?? 0),
+        cancelled: Number(found.cancelled ?? 0),
+        today: Number(found.today ?? 0),
+        today_cancelled: Number(found.today_cancelled ?? 0),
+        male: found.male != null ? Number(found.male) : null,
+        female: found.female != null ? Number(found.female) : null,
+        age: Array.isArray(found.age) ? found.age : null,
+        error: null,
+      };
+    }
+    if (m.name === 'กาญจนบุรี') {
+      return {
+        code: m.code,
+        name: m.name,
+        total: hs.total,
+        active: hs.active,
+        cancelled: hs.cancelled,
+        today: hs.today,
+        today_cancelled: hs.today_cancelled,
+        male: hs.male,
+        female: hs.female,
+        age: hs.age,
+        error: null,
+      };
+    }
+    return {
+      code: m.code,
+      name: m.name,
+      total: null,
+      active: null,
+      cancelled: null,
+      today: null,
+      today_cancelled: null,
+      male: null,
+      female: null,
+      age: null,
+      error: found?.error || null,
+    };
+  });
+}
+
+function renderRegion5() {
+  const grid = document.getElementById('region5-cards');
+  if (!grid) return;
+
+  const list = getRegion5Provinces();
+  const valid = list.filter(p => p.total != null);
+  const hasOtherProvs = valid.length > 1;
+  const r5Total = valid.reduce((s, p) => s + p.total, 0);
+  const r5Today = valid.reduce((s, p) => s + (p.today || 0), 0);
+  const maxTotal = Math.max(...valid.map(p => p.total), 1);
+
+  // Rank by cumulative total descending
+  const ranked = [...list].sort((a, b) => {
+    if (a.total == null && b.total == null) return a.name.localeCompare(b.name, 'th');
+    if (a.total == null) return 1;
+    if (b.total == null) return -1;
+    if (b.total !== a.total) return b.total - a.total;
+    return a.name.localeCompare(b.name, 'th');
+  });
+  const rankMap = {};
+  ranked.forEach((p, idx) => { rankMap[p.name] = p.total != null ? (idx + 1) : null; });
+
+  // Display order based on selected sort
+  const display = [...list].sort((a, b) => {
+    const va = r5Sort === 'today' ? a.today : a.total;
+    const vb = r5Sort === 'today' ? b.today : b.total;
+    if (va == null && vb == null) return a.name.localeCompare(b.name, 'th');
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (vb !== va) return vb - va;
+    return (b.total ?? -1) - (a.total ?? -1);
+  });
+
+  // Update header summary badges
+  const totBadge = document.getElementById('r5-total-badge');
+  const kanBadge = document.getElementById('r5-kan-rank-badge');
+  const subEl = document.getElementById('r5-sub');
+  const noteEl = document.getElementById('r5-note');
+
+  if (hasOtherProvs) {
+    const kan = list.find(p => p.name === 'กาญจนบุรี');
+    const kanRank = rankMap['กาญจนบุรี'];
+    const kanShare = pct(kan?.total || 0, r5Total).toFixed(1);
+    const pulledAt = D.region5?.pulledAt || D.meta.healthPulledLatest || '';
+    if (totBadge) totBadge.textContent = `รวมเขต 5: ${fmt(r5Total)} คน (วันนี้ +${fmt(r5Today)})`;
+    if (kanBadge) kanBadge.textContent = `กาญจนบุรี: อันดับ #${kanRank}/${valid.length} (${kanShare}%)`;
+    if (subEl) subEl.textContent = `ดึงข้อมูลครบ ${valid.length}/8 จังหวัดในเขตสุขภาพที่ 5${pulledAt ? ' · อัปเดต ' + pulledAt : ''} · วางเมาส์บนการ์ดเพื่อดูรายละเอียด`;
+  } else {
+    if (totBadge) totBadge.textContent = `มีข้อมูล 1/8 จังหวัด (กาญจนบุรี ${fmt(r5Total)} คน)`;
+    if (kanBadge) kanBadge.textContent = `รอนำเข้าข้อมูลอีก 7 จังหวัด`;
+    if (subEl) subEl.textContent = `แสดงครบ 8 จังหวัดเขตสุขภาพที่ 5 อัตโนมัติหลังดึงข้อมูลด้วย pull-health-console.js เวอร์ชันล่าสุด`;
+  }
+
+  if (noteEl) {
+    if (!hasOtherProvs) {
+      noteEl.style.display = 'block';
+      noteEl.innerHTML = '💡 <strong>วิธีแสดงข้อมูลครบทั้ง 8 จังหวัด:</strong> รันไฟล์ <code>pull-health-console.js</code> ตัวล่าสุดใน Console ของหน้า Doctor-Assist แล้วกดปุ่ม <strong>⬆ นำเข้า JSON ใหม่</strong> ด้านบนขวา';
+    } else if (valid.length < 8) {
+      const missing = list.filter(p => p.total == null).map(p => p.name).join(', ');
+      noteEl.style.display = 'block';
+      noteEl.innerHTML = `⚠️ ดึงข้อมูลได้ ${valid.length}/8 จังหวัด (ยังไม่มีข้อมูล: ${missing})`;
+    } else {
+      noteEl.style.display = 'none';
+    }
+  }
+
+  grid.innerHTML = display.map(p => {
+    const isKan = p.name === 'กาญจนบุรี';
+    const hasVal = p.total != null;
+    const rank = rankMap[p.name];
+    const rankCls = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+    const sharePct = (hasVal && hasOtherProvs && r5Total > 0) ? pct(p.total, r5Total) : 0;
+    const barW = hasVal ? (hasOtherProvs ? (p.total / maxTotal * 100) : 100) : 0;
+    const barCol = isKan ? '#0f766e' : (rank === 1 ? '#d97706' : '#0284c7');
+    const cPct = hasVal ? pct(p.cancelled, p.total).toFixed(1) : '0.0';
+
+    let tipHtml = `<b>จ.${p.name}</b> (รหัส ${p.code})`;
+    if (hasVal) {
+      tipHtml += `<br>ลงทะเบียนสะสม: <b>${fmt(p.total)}</b> คน`;
+      if (hasOtherProvs) tipHtml += ` (${sharePct.toFixed(1)}% ของเขต 5 · อันดับ #${rank})`;
+      tipHtml += `<br>ใช้งานจริง: <b>${fmt(p.active)}</b> · ยกเลิก: <b>${fmt(p.cancelled)}</b> (${cPct}%)`;
+      tipHtml += `<br>วันนี้: <b>+${fmt(p.today)}</b> คน`;
+      if (p.male != null && p.female != null) {
+        tipHtml += `<br>ชาย ${fmt(p.male)} · หญิง ${fmt(p.female)}`;
+      }
+    } else if (p.error) {
+      const safeErr = String(p.error).replace(/["'<>&\r\n]/g, ' ');
+      tipHtml += `<br>ดึงข้อมูลไม่สำเร็จ: ${safeErr}`;
+    } else {
+      tipHtml += `<br>ยังไม่มีข้อมูล — นำเข้าไฟล์ JSON จาก pull-health-console.js`;
+    }
+
+    return `
+      <div class="r5-card ${isKan ? 'is-kan' : ''} ${!hasVal ? 'is-empty' : ''}"
+           onmousemove="showTip(event, '${tipHtml.replace(/'/g, "\\'")}')" onmouseleave="hideTip()">
+        <div class="r5-head">
+          <div class="r5-prov">
+            <span class="r5-rank ${rankCls}">${rank ? '#' + rank : '—'}</span>
+            <span class="r5-name">${p.name}</span>
+          </div>
+          ${isKan ? '<span class="badge b-teal">จังหวัดเรา</span>' : (hasVal && hasOtherProvs ? `<span class="badge b-slate">${sharePct.toFixed(1)}%</span>` : '')}
+        </div>
+        <div class="r5-val-row">
+          <div class="r5-val">${hasVal ? fmt(p.total) : '—'}<span class="r5-unit">${hasVal ? 'คน' : ''}</span></div>
+          ${hasVal ? `<span class="badge ${p.today > 0 ? 'b-green' : 'b-slate'}">วันนี้ +${fmt(p.today)}</span>` : '<span class="badge b-slate">รอนำเข้า</span>'}
+        </div>
+        <div class="bar-bg" style="height:6px"><div class="bar-fill" style="width:${barW.toFixed(1)}%;background:${barCol}"></div></div>
+        <div class="r5-foot">
+          ${hasVal
+            ? `<span>ใช้งานจริง <strong>${fmt(p.active)}</strong></span><span>ยกเลิก ${fmt(p.cancelled)} (${cPct}%)</span>`
+            : `<span>${p.error ? 'ดึงข้อมูลไม่สำเร็จ' : 'รอดึงข้อมูลจาก Doctor-Assist'}</span><span>รหัส ${p.code}</span>`}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // ============ TAB 2: UNITS TABLE ============
@@ -1798,7 +2075,32 @@ function applyImportedJSON(raw) {
   if (Array.isArray(trendDays) && trendDays.length) D.trendDays = trendDays;
   if (pulledAt) D.meta.healthPulledLatest = pulledAt;
 
-  return { total: hs.total, count: incomingUnits.length, pulledAt };
+  // Merge Region 5 (8 provinces) data if present in JSON
+  let region5Count = 0;
+  if (raw && raw.region5) {
+    if (Array.isArray(raw.region5.provinces)) {
+      D.region5 = raw.region5;
+      region5Count = raw.region5.provinces.filter(p => p && p.total != null).length;
+    } else if (Array.isArray(raw.region5)) {
+      D.region5 = { region: 5, pulledAt, provinces: raw.region5 };
+      region5Count = raw.region5.filter(p => p && p.total != null).length;
+    }
+  } else if (D.region5 && Array.isArray(D.region5.provinces)) {
+    // Keep existing Region 5 data synced with updated Kanchanaburi summary
+    const kan = D.region5.provinces.find(p => p.name === 'กาญจนบุรี');
+    if (kan) {
+      kan.total = hs.total;
+      kan.active = hs.active;
+      kan.cancelled = hs.cancelled;
+      kan.today = hs.today;
+      kan.today_cancelled = hs.today_cancelled;
+      kan.male = hs.male;
+      kan.female = hs.female;
+      kan.age = hs.age;
+    }
+  }
+
+  return { total: hs.total, count: incomingUnits.length, pulledAt, region5Count };
 }
 
 // ============ PROGRESS TRACKING: PACING & HISTORY ============
@@ -1958,6 +2260,7 @@ function initProgressControls() {
 function rerenderAll(isCustom = false) {
   updateHeaderPills(isCustom);
   renderOverview();
+  renderRegion5();
   renderPacing();
   renderHistory();
   renderUnitsTable();
@@ -1981,7 +2284,8 @@ function initImportUI() {
       recordHistorySnapshot(res.pulledAt, D.healthSummary);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch (_) {}
       rerenderAll(true);
-      showImportToast(`อัปเดตสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน`);
+      const r5Msg = res.region5Count ? ` · เขต 5 ครบ ${res.region5Count}/8 จว.` : '';
+      showImportToast(`อัปเดตสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน${r5Msg}`);
     } catch (err) {
       showImportToast(`นำเข้าไม่สำเร็จ: ${err.message}`, true);
     } finally {
@@ -2023,7 +2327,9 @@ const loadedCustom = initImportUI();
 initProgressControls();
 initHdcControls();
 initDistBaseControls();
+initRegion5Controls();
 renderOverview();
+renderRegion5();
 renderPacing();
 renderHistory();
 initUnitControls();
