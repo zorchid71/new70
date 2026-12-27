@@ -435,6 +435,54 @@
     .r5-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
     .r5-card { break-inside: avoid; box-shadow: none !important; }
   }
+  /* OPD/ER Toolbar & Sub-views */
+  .opder-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(15,118,110,.22);
+  }
+  .seg-btn.sub.active {
+    background: var(--surface);
+    color: var(--primary-dark);
+    box-shadow: 0 1px 4px rgba(15,23,42,.1);
+  }
+  .opder-subview { display: none; }
+  .opder-subview.active { display: block; animation: fadeIn .2s ease; }
 </style>
 </head>
 <body>
@@ -758,152 +806,272 @@
 
   <!-- TAB 4: OPD & ER -->
   <section id="tab-opder" class="tab-panel">
+    <!-- Toolbar: Switch OPD / ER + Complete / All filter -->
+    <div class="opder-toolbar no-print">
+      <div class="seg-group" role="tablist" aria-label="เลือกประเภทบริการ">
+        <button type="button" class="seg-btn active opder-view-btn" data-view="opd">ผู้ป่วยนอก (OPD)</button>
+        <button type="button" class="seg-btn opder-view-btn" data-view="er">ห้องฉุกเฉิน (ER)</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+        <div id="opd-scope-wrap" style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:#64748b;font-weight:600">ชุดข้อมูล OPD:</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn sub opd-scope-btn" data-scope="complete" style="padding:5px 10px;font-size:12px">เฉพาะข้อมูลครบ (ตรง MOPH ERP)</button>
+            <button type="button" class="seg-btn sub active opd-scope-btn" data-scope="all" style="padding:5px 10px;font-size:12px">ทุกเคส (All)</button>
+          </div>
+        </div>
+        <span class="badge b-slate" id="opd-scope-hint" style="display:none"></span>
+      </div>
+    </div>
+
+    <!-- Region 5 (8 Provinces) Summary Comparison Cards -->
     <div class="card" id="region5-opder-section" style="margin-bottom:16px">
       <div class="card-header">
         <div>
-          <div class="card-title" id="r5-opder-title">ระยะเวลารอคอย OPD เขตสุขภาพที่ 5 (8 จังหวัด)</div>
-          <div class="card-sub" id="r5-opder-sub">เปรียบเทียบระยะเวลารับบริการเฉลี่ยและอัตราผ่านเกณฑ์ ≤120 นาที · ไฮไลต์จังหวัดกาญจนบุรี</div>
+          <div class="card-title" id="r5-opder-title">สรุประยะเวลารอคอย OPD เขตสุขภาพที่ 5 (8 จังหวัด)</div>
+          <div class="card-sub" id="r5-opder-sub">สรุปเปรียบเทียบผลงานทั้ง 8 จังหวัดในเขตสุขภาพที่ 5 · ไฮไลต์จังหวัดกาญจนบุรี</div>
         </div>
         <div class="r5-summary-pills">
           <span class="badge b-teal" id="r5-opder-total-badge">เขต 5: —</span>
           <span class="badge b-blue" id="r5-opder-kan-badge">กาญจนบุรี: —</span>
-          <div class="controls no-print" style="margin:0;gap:4px">
-            <button type="button" class="btn primary r5-opder-mode-btn" data-mode="opd" style="padding:4px 10px;font-size:11.5px">OPD</button>
-            <button type="button" class="btn r5-opder-mode-btn" data-mode="er" style="padding:4px 10px;font-size:11.5px">ER</button>
-            <select id="r5-opder-sort" class="select" style="padding:4px 8px;font-size:11.5px">
-              <option value="avg_asc">เรียง: เวลาเฉลี่ยน้อย→มาก</option>
-              <option value="pct_desc">เรียง: ผ่าน ≤120น. มาก→น้อย</option>
-              <option value="cases_desc">เรียง: จำนวนเคสมาก→น้อย</option>
-            </select>
-          </div>
+          <select id="r5-opder-sort" class="select no-print" style="padding:4px 8px;font-size:11.5px">
+            <option value="avg_asc">เรียง: เวลาเฉลี่ยน้อย→มาก</option>
+            <option value="pct_desc">เรียง: ผ่าน ≤120น. มาก→น้อย</option>
+            <option value="cases_desc">เรียง: จำนวนเคสมาก→น้อย</option>
+          </select>
         </div>
       </div>
       <div class="r5-grid" id="region5-opder-cards"></div>
       <div class="r5-note" id="r5-opder-note" style="display:none"></div>
     </div>
 
-    <div class="notice">
+    <div class="notice" id="opder-quality-notice">
       <div>⚠️</div>
-      <div>
-        <strong>ข้อสังเกตด้านคุณภาพข้อมูล:</strong> รพ.ห้วยกระเจา เฉลิมพระเกียรติ 80 พรรษา (21948) ถูกระบบติดธง <code>tz_suspect: "drug"</code> ทั้ง OPD และ ER (เวลารวม 435 / 413 นาที, อัตรา Admit ER 91.5%) ซึ่งอาจเกิดจากการบันทึกเวลาไม่ตรงโซนเวลา · นอกจากนี้ข้อมูล Lab/X-ray เป็น 0 ทุกแห่ง และ ER ไม่ระบุ Triage 51.3%
+      <div id="opder-quality-text">
+        <strong>ข้อสังเกตด้านคุณภาพข้อมูล:</strong> รพ.ห้วยกระเจา เฉลิมพระเกียรติ 80 พรรษา (21948) ถูกระบบติดธง <code>tz_suspect: "drug"</code> ทั้ง OPD และ ER ซึ่งอาจเกิดจากการบันทึกเวลาไม่ตรงโซนเวลา
       </div>
     </div>
 
-    <div class="kpi-grid" id="opder-kpis"></div>
+    <!-- SUB-VIEW A: OPD (KANCHANABURI) -->
+    <div id="opder-view-opd" class="opder-subview active">
+      <div class="kpi-grid" id="opd-kpis"></div>
 
-    <div class="grid-2">
-      <div class="card col-6">
-        <div class="card-header">
-          <div>
-            <div class="card-title">คอขวดระยะเวลารอคอย OPD (นาที)</div>
-            <div class="card-sub">ค่าเฉลี่ยจังหวัด (แท่งเข้ม) vs Trimmed Mean (แท่งอ่อน)</div>
+      <div class="grid-2">
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">คอขวดระยะเวลารอคอย OPD แยกตามขั้นตอน (นาที)</div>
+              <div class="card-sub">ค่าเฉลี่ยจังหวัด (แท่งเข้ม) vs Trimmed Mean (แท่งอ่อน)</div>
+            </div>
           </div>
+          <div class="chart-wrap" id="chart-opd-stages"></div>
         </div>
-        <div class="chart-wrap" id="chart-opd-stages"></div>
+
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">การกระจายระยะเวลารับบริการ OPD (Histogram)</div>
+              <div class="card-sub">จำนวนผู้รับบริการแยกตามช่วงระยะเวลารอคอย (เกณฑ์ ≤120 นาที)</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-opd-hist"></div>
+        </div>
       </div>
 
-      <div class="card col-6">
+      <div class="grid-2">
+        <div class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ระยะเวลา OPD แยกตามวันในสัปดาห์ (จ.–อา.)</div>
+              <div class="card-sub">เวลาเฉลี่ย (นาที) และปริมาณผู้รับบริการแต่ละวัน</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-opd-weekday"></div>
+        </div>
+
+        <div class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ชั่วโมงหนาแน่น OPD (Peak Hours 00–23 น.)</div>
+              <div class="card-sub">จำนวนผู้รับบริการแยกตามชั่วโมง · วางเมาส์เพื่อดูเวลาเฉลี่ยและ % ผ่านเกณฑ์</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-opd-hours"></div>
+        </div>
+      </div>
+
+      <div class="card" id="opd-month-card" style="margin-bottom:16px;display:none">
         <div class="card-header">
           <div>
-            <div class="card-title">ระยะเวลา ER เทียบเป้าหมาย 3 ขั้นตอน (นาที)</div>
-            <div class="card-sub">เส้นประ = เกณฑ์มาตรฐานกระทรวงฯ (Door≤20, Work≤70, Out≤30)</div>
+            <div class="card-title">แนวโน้มระยะเวลารอคอย OPD รายเดือน</div>
+            <div class="card-sub">เวลาเฉลี่ยและจำนวนเคสรายเดือน (ปีงบประมาณ 2570)</div>
           </div>
         </div>
-        <div class="chart-wrap" id="chart-er-stages"></div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card col-7">
-        <div class="card-header">
-          <div>
-            <div class="card-title">ชั่วโมงหนาแน่น (Peak Hours) — OPD vs ER</div>
-            <div class="card-sub">จำนวนผู้รับบริการแยกตามชั่วโมง (00–23 น.)</div>
-          </div>
-        </div>
-        <div class="chart-wrap" id="chart-hours"></div>
+        <div class="chart-wrap" id="chart-opd-month"></div>
       </div>
 
-      <div class="card col-5">
+      <div class="card" style="margin-bottom:16px;">
         <div class="card-header">
           <div>
-            <div class="card-title">ER แยกตามระดับคัดแยก (Triage 1–5)</div>
-            <div class="card-sub">Door-to-Doctor เป้าหมาย ≤ 20 นาที</div>
+            <div class="card-title">OPD แยกตามระดับโรงพยาบาล (A / M1 / M2 / F1 / F2 / F3)</div>
+            <div class="card-sub">เปรียบเทียบระยะเวลาแต่ละขั้นตอนตามระดับศักยภาพโรงพยาบาล</div>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Triage</th>
+                <th>ระดับ รพ.</th>
+                <th class="center">จำนวน รพ.</th>
                 <th class="num">เคส</th>
                 <th class="num">เฉลี่ย (น.)</th>
-                <th class="num">รอแพทย์ (น.)</th>
-                <th class="num">≤20น.%</th>
-                <th class="num">Admit%</th>
+                <th class="num">≤120น.%</th>
+                <th class="num">คัดกรอง</th>
+                <th class="num">รอแพทย์</th>
+                <th class="num">พบแพทย์</th>
+                <th class="num">รับยา</th>
+                <th class="num">ข้อมูลครบ%</th>
               </tr>
             </thead>
-            <tbody id="triage-tbody"></tbody>
+            <tbody id="opd-splevel-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="opd-table-title">ตารางเปรียบเทียบ OPD รายโรงพยาบาล (16 แห่ง)</div>
+            <div class="card-sub">คลิกที่โรงพยาบาลเพื่อเปิดหน้าต่างเจาะลึกทุกรายละเอียด · คลิกหัวตารางเพื่อเรียงลำดับ</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="opd-table">
+            <thead>
+              <tr>
+                <th data-k="name">โรงพยาบาล</th>
+                <th data-k="district">อำเภอ</th>
+                <th data-k="splevel" class="center">ระดับ</th>
+                <th data-k="cases" class="num">เคส</th>
+                <th data-k="avg_usage" class="num">เฉลี่ย (น.)</th>
+                <th data-k="within_target_percent" class="num">≤120น.%</th>
+                <th data-k="avg_screen_wait" class="num">คัดกรอง</th>
+                <th data-k="avg_doctor_wait" class="num">รอแพทย์</th>
+                <th data-k="avg_doctor" class="num">พบแพทย์</th>
+                <th data-k="avg_drug" class="num">รับยา</th>
+                <th data-k="complete_percent" class="num">ข้อมูลครบ%</th>
+              </tr>
+            </thead>
+            <tbody id="opd-tbody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-header">
-        <div>
-          <div class="card-title">ตารางเปรียบเทียบ OPD รายโรงพยาบาล (16 แห่ง)</div>
-          <div class="card-sub">คลิกที่โรงพยาบาลเพื่อเปิดหน้าต่างเจาะลึกทุกรายละเอียด</div>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="opd-table">
-          <thead>
-            <tr>
-              <th data-k="name">โรงพยาบาล</th>
-              <th data-k="district">อำเภอ</th>
-              <th data-k="splevel" class="center">ระดับ</th>
-              <th data-k="cases" class="num">เคส</th>
-              <th data-k="avg_usage" class="num">เฉลี่ย (น.)</th>
-              <th data-k="within_target_percent" class="num">≤120น.%</th>
-              <th data-k="avg_screen_wait" class="num">คัดกรอง</th>
-              <th data-k="avg_doctor_wait" class="num">รอแพทย์</th>
-              <th data-k="avg_doctor" class="num">พบแพทย์</th>
-              <th data-k="avg_drug" class="num">รับยา</th>
-              <th data-k="complete_percent" class="num">ข้อมูลครบ%</th>
-            </tr>
-          </thead>
-          <tbody id="opd-tbody"></tbody>
-        </table>
-      </div>
-    </div>
+    <!-- SUB-VIEW B: ER (KANCHANABURI) -->
+    <div id="opder-view-er" class="opder-subview">
+      <div class="kpi-grid" id="er-kpis"></div>
 
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">ตารางเปรียบเทียบ ER รายโรงพยาบาล (15 แห่ง)</div>
-          <div class="card-sub">คลิกที่โรงพยาบาลเพื่อเปิดหน้าต่างเจาะลึกทุกรายละเอียด</div>
+      <div class="grid-2">
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ระยะเวลา ER เทียบเป้าหมาย 3 ขั้นตอน (นาที)</div>
+              <div class="card-sub">เส้นประ = เกณฑ์มาตรฐานกระทรวงฯ (Door≤20, Work≤70, Out≤30)</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-er-stages"></div>
+        </div>
+
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ER แยกตามระดับคัดแยก (Triage 1–5)</div>
+              <div class="card-sub">ตามเกณฑ์ MOPH ERP (Triage 1 = ตรวจทันที · Triage 2 หัก 15 น. · วางเมาส์ดูค่าดิบ)</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Triage</th>
+                  <th class="num">เคส</th>
+                  <th class="num">คัดกรอง</th>
+                  <th class="num">รอตรวจ (น.)</th>
+                  <th class="num">อยู่ใน ER (น.)</th>
+                  <th class="num">≤120น.%</th>
+                  <th class="num">Admit%</th>
+                </tr>
+              </thead>
+              <tbody id="triage-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-      <div class="table-wrap">
-        <table id="er-table">
-          <thead>
-            <tr>
-              <th data-k="name">โรงพยาบาล</th>
-              <th data-k="district">อำเภอ</th>
-              <th data-k="splevel" class="center">ระดับ</th>
-              <th data-k="cases" class="num">เคส</th>
-              <th data-k="avg_usage" class="num">เฉลี่ย (น.)</th>
-              <th data-k="within_target_percent" class="num">ผ่านเกณฑ์%</th>
-              <th data-k="avg_er_door" class="num">Door (≤20)</th>
-              <th data-k="within_er_door_percent" class="num">Door%</th>
-              <th data-k="avg_er_work" class="num">Work (≤70)</th>
-              <th data-k="avg_er_out" class="num">Out (≤30)</th>
-              <th data-k="admit_percent" class="num">Admit%</th>
-            </tr>
-          </thead>
-          <tbody id="er-tbody"></tbody>
-        </table>
+
+      <div class="grid-2">
+        <div class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ชั่วโมงหนาแน่นห้องฉุกเฉิน ER (00–23 น.)</div>
+              <div class="card-sub">จำนวนผู้รับบริการ ER แยกตามชั่วโมง · วางเมาส์ดูเวลาเฉลี่ยและอัตรา Admit</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-er-hours"></div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ER แยกตามระดับโรงพยาบาล</div>
+              <div class="card-sub">ระยะเวลาเฉลี่ยและอัตรา Admit ตามระดับ รพ.</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ระดับ</th>
+                  <th class="center">รพ.</th>
+                  <th class="num">เคส</th>
+                  <th class="num">เฉลี่ย (น.)</th>
+                  <th class="num">≤120น.%</th>
+                  <th class="num">Admit%</th>
+                </tr>
+              </thead>
+              <tbody id="er-splevel-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="er-table-title">ตารางเปรียบเทียบ ER รายโรงพยาบาล (15 แห่ง)</div>
+            <div class="card-sub">คลิกที่โรงพยาบาลเพื่อเปิดหน้าต่างเจาะลึกทุกรายละเอียด · คลิกหัวตารางเพื่อเรียงลำดับ</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="er-table">
+            <thead>
+              <tr>
+                <th data-k="name">โรงพยาบาล</th>
+                <th data-k="district">อำเภอ</th>
+                <th data-k="splevel" class="center">ระดับ</th>
+                <th data-k="cases" class="num">เคส</th>
+                <th data-k="avg_usage" class="num">เฉลี่ย (น.)</th>
+                <th data-k="within_target_percent" class="num">ผ่านเกณฑ์%</th>
+                <th data-k="avg_er_door" class="num">Door (≤20)</th>
+                <th data-k="within_er_door_percent" class="num">Door%</th>
+                <th data-k="avg_er_work" class="num">Work (≤70)</th>
+                <th data-k="avg_er_out" class="num">Out (≤30)</th>
+                <th data-k="admit_percent" class="num">Admit%</th>
+              </tr>
+            </thead>
+            <tbody id="er-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -1723,15 +1891,67 @@ function initHdcControls() {
 }
 
 // ============ TAB 4: OPD & ER ============
-let r5OpdErMode = 'opd';
+let opderView = 'opd';   // 'opd' | 'er'
+let opdScope = 'all';    // 'complete' | 'all' (auto-switches to 'complete' when D.opdAll exists)
 let r5OpdErSort = 'avg_asc';
 
+function getActiveOpdBucket() {
+  if (opdScope === 'all' && D.opdAll && D.opdAll.summary) return D.opdAll;
+  return D.opd;
+}
+
+function getActiveOpdUnitData(u) {
+  if (opdScope === 'all' && u.opdAll) return u.opdAll;
+  return u.opd;
+}
+
+function getActiveR5OpdBucket() {
+  if (!D.region5OpdEr) return null;
+  if (opdScope === 'all' && D.region5OpdEr.opdAll) return D.region5OpdEr.opdAll;
+  return D.region5OpdEr.opd || null;
+}
+
+function syncOpdErToolbarUI() {
+  const hasCompletePair = Boolean(D.opdAll && D.opdAll.summary);
+  if (!hasCompletePair && opdScope === 'complete') opdScope = 'all';
+
+  document.querySelectorAll('.opder-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === opderView));
+  document.getElementById('opder-view-opd')?.classList.toggle('active', opderView === 'opd');
+  document.getElementById('opder-view-er')?.classList.toggle('active', opderView === 'er');
+
+  const scopeWrap = document.getElementById('opd-scope-wrap');
+  const scopeHint = document.getElementById('opd-scope-hint');
+  if (scopeWrap) scopeWrap.style.display = opderView === 'opd' ? 'flex' : 'none';
+  document.querySelectorAll('.opd-scope-btn').forEach(b => {
+    const isComp = b.dataset.scope === 'complete';
+    b.disabled = isComp && !hasCompletePair;
+    b.style.opacity = (isComp && !hasCompletePair) ? '0.45' : '1';
+    b.style.cursor = (isComp && !hasCompletePair) ? 'not-allowed' : 'pointer';
+    b.classList.toggle('active', b.dataset.scope === opdScope);
+  });
+  if (scopeHint) {
+    if (opderView === 'opd' && !hasCompletePair) {
+      scopeHint.style.display = 'inline-flex';
+      scopeHint.textContent = 'ฐานเดิม 25 ธ.ค. เป็นชุดทุกเคส · นำเข้า opder-latest.json เพื่อใช้โหมดตรง MOPH ERP';
+    } else {
+      scopeHint.style.display = 'none';
+    }
+  }
+}
+
 function initRegion5OpdErControls() {
-  document.querySelectorAll('.r5-opder-mode-btn').forEach(btn => {
+  if (D.opdAll && D.opdAll.summary) opdScope = 'complete';
+  document.querySelectorAll('.opder-view-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      r5OpdErMode = btn.dataset.mode;
-      document.querySelectorAll('.r5-opder-mode-btn').forEach(b => b.classList.toggle('primary', b.dataset.mode === r5OpdErMode));
-      renderRegion5OpdEr();
+      opderView = btn.dataset.view;
+      renderOpdEr();
+    });
+  });
+  document.querySelectorAll('.opd-scope-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      opdScope = btn.dataset.scope;
+      renderOpdEr();
     });
   });
   const sel = document.getElementById('r5-opder-sort');
@@ -1741,14 +1961,15 @@ function initRegion5OpdErControls() {
       renderRegion5OpdEr();
     });
   }
+  syncOpdErToolbarUI();
 }
 
 function getRegion5OpdErProvinces(mode) {
-  const bucket = D.region5OpdEr && D.region5OpdEr[mode];
+  const bucket = mode === 'er' ? (D.region5OpdEr && D.region5OpdEr.er) : getActiveR5OpdBucket();
   const rawList = (bucket && Array.isArray(bucket.provinces)) ? bucket.provinces : [];
   const byCode = Object.fromEntries(rawList.map(p => [String(p.code || '').padStart(2, '0'), p]));
   const byName = Object.fromEntries(rawList.map(p => [String(p.name || '').replace(/^จังหวัด\s*/, ''), p]));
-  const kanSum = mode === 'er' ? D.er.summary : D.opd.summary;
+  const kanSum = mode === 'er' ? D.er.summary : getActiveOpdBucket().summary;
 
   return REGION5_META.map(m => {
     const found = byCode[m.code] || byName[m.name];
@@ -1796,12 +2017,13 @@ function renderRegion5OpdEr() {
   const grid = document.getElementById('region5-opder-cards');
   if (!grid) return;
 
-  const isEr = r5OpdErMode === 'er';
-  const modeLabel = isEr ? 'ER (ห้องฉุกเฉิน)' : 'OPD (ผู้ป่วยนอก)';
-  const list = getRegion5OpdErProvinces(r5OpdErMode);
+  const isEr = opderView === 'er';
+  const scopeLbl = !isEr ? (opdScope === 'complete' ? 'ข้อมูลครบถ้วน' : 'ทุกเคส') : '';
+  const modeLabel = isEr ? 'ER (ห้องฉุกเฉิน)' : `OPD (${scopeLbl})`;
+  const list = getRegion5OpdErProvinces(opderView);
   const valid = list.filter(p => p.cases != null);
   const hasOtherProvs = valid.length > 1;
-  const r5Sum = D.region5OpdEr && D.region5OpdEr[r5OpdErMode]?.summary;
+  const r5Sum = isEr ? (D.region5OpdEr && D.region5OpdEr.er?.summary) : (getActiveR5OpdBucket()?.summary);
 
   // Rank by avg_usage ascending (fastest wait = #1)
   const ranked = [...list].sort((a, b) => {
@@ -1830,7 +2052,7 @@ function renderRegion5OpdEr() {
   const kanBadge = document.getElementById('r5-opder-kan-badge');
   const noteEl = document.getElementById('r5-opder-note');
 
-  if (titleEl) titleEl.textContent = `ระยะเวลารอคอย ${modeLabel} เขตสุขภาพที่ 5 (8 จังหวัด)`;
+  if (titleEl) titleEl.textContent = `สรุประยะเวลารอคอย ${modeLabel} เขตสุขภาพที่ 5 (8 จังหวัด)`;
   if (hasOtherProvs) {
     const totCases = r5Sum?.cases ?? valid.reduce((s, p) => s + p.cases, 0);
     const avgReg = r5Sum?.avg_usage != null ? fmt1(r5Sum.avg_usage) : '—';
@@ -1840,18 +2062,18 @@ function renderRegion5OpdEr() {
     const pulledAt = D.region5OpdEr?.pulledAt || D.meta.opdErPulled || '';
     if (totBadge) totBadge.textContent = `เขต 5: ${fmt(totCases)} เคส · เฉลี่ย ${avgReg} น. (≤120น. ${pctReg})`;
     if (kanBadge) kanBadge.textContent = `กาญจนบุรี: อันดับ #${kanRank}/${valid.length} (${fmt1(kan?.avg_usage)} น.)`;
-    if (subEl) subEl.textContent = `ดึงข้อมูลครบ ${valid.length}/8 จังหวัดจาก MOPH ERP${pulledAt ? ' · อัปเดต ' + pulledAt : ''} · อันดับ #1 = เวลารอคอยเฉลี่ยน้อยที่สุด`;
+    if (subEl) subEl.textContent = `เปรียบเทียบผลงานครบ ${valid.length}/8 จังหวัดจาก MOPH ERP${pulledAt ? ' · อัปเดต ' + pulledAt : ''} · อันดับ #1 = เวลารอคอยเฉลี่ยน้อยที่สุด`;
   } else {
     const kan = list.find(p => p.name === 'กาญจนบุรี');
     if (totBadge) totBadge.textContent = `มีข้อมูล 1/8 จังหวัด (กาญจนบุรี ${fmt(kan?.cases)} เคส)`;
     if (kanBadge) kanBadge.textContent = `รอนำเข้าข้อมูลอีก 7 จังหวัด`;
-    if (subEl) subEl.textContent = `แสดงครบ 8 จังหวัดเขตสุขภาพที่ 5 อัตโนมัติหลังดึงข้อมูลด้วย pull-opder-console.js`;
+    if (subEl) subEl.textContent = `แสดงสรุปครบ 8 จังหวัดเขตสุขภาพที่ 5 อัตโนมัติหลังดึงข้อมูลด้วย pull-opder-console.js`;
   }
 
   if (noteEl) {
     if (!hasOtherProvs) {
       noteEl.style.display = 'block';
-      noteEl.innerHTML = '💡 <strong>วิธีแสดงข้อมูล OPD/ER ครบทั้ง 8 จังหวัด:</strong> รันไฟล์ <code>pull-opder-console.js</code> ใน Console ของหน้า MOPH ERP (<code>connect.moph.go.th/mopherp</code>) แล้วกดปุ่ม <strong>⬆ นำเข้า JSON ใหม่</strong> ด้านบนขวา';
+      noteEl.innerHTML = '💡 <strong>วิธีแสดงข้อมูล OPD/ER ครบทั้ง 8 จังหวัด (ตรง MOPH ERP):</strong> รันไฟล์ <code>pull-opder-console.js</code> ใน Console ของหน้า MOPH ERP (<code>connect.moph.go.th/mopherp</code>) แล้วกดปุ่ม <strong>⬆ นำเข้า JSON ใหม่</strong> ด้านบนขวา';
     } else if (valid.length < 8) {
       const missing = list.filter(p => p.cases == null).map(p => p.name).join(', ');
       noteEl.style.display = 'block';
@@ -1915,113 +2137,328 @@ function renderRegion5OpdEr() {
   }).join('');
 }
 
-function renderOpdEr() {
-  renderRegion5OpdEr();
-  const os = D.opd.summary, es = D.er.summary;
+function renderBarHourSVG(containerId, hourArr, barColor, isEr) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const hMap = Object.fromEntries((hourArr || []).map(x => [x.hour, x]));
+  const hW = 640, hH = 215, hpl = 46, hpr = 16, hpt = 16, hpb = 34;
+  const hMax = Math.max(...(hourArr || []).map(x => x.cases || 0), 1);
+  const hbw = (hW - hpl - hpr) / 24;
+  let hb = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = hpt + (hH - hpt - hpb) * (1 - i / 4);
+    hb += `<line x1="${hpl}" y1="${y}" x2="${hW - hpr}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+      <text x="${hpl - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(Math.round(hMax * i / 4))}</text>`;
+  }
+  for (let h = 0; h < 24; h++) {
+    const row = hMap[h] || {};
+    const v = row.cases || 0;
+    const x = hpl + h * hbw;
+    const hh = v / hMax * (hH - hpt - hpb);
+    let tip = `<b>เวลา ${String(h).padStart(2, '0')}:00 น.</b><br>จำนวนเคส: <b>${fmt(v)}</b>`;
+    if (row.avg_usage != null) tip += `<br>เวลาเฉลี่ย: <b>${fmt1(row.avg_usage)} นาที</b>`;
+    if (row.within_target_percent != null) tip += `<br>ผ่าน ≤120 น.: <b>${row.within_target_percent}%</b>`;
+    if (isEr && row.admit_percent != null) tip += `<br>Admit: <b>${row.admit_percent}%</b>`;
+    hb += `<rect x="${(x + 2).toFixed(1)}" y="${(hpt + (hH - hpt - hpb) - hh).toFixed(1)}" width="${Math.max(hbw - 4, 3).toFixed(1)}" height="${hh.toFixed(1)}" rx="3" fill="${barColor}" opacity="0.88"
+      onmousemove="showTip(event,'${tip}')" onmouseleave="hideTip()"/>`;
+    if (h % 2 === 0) hb += `<text x="${(x + hbw / 2).toFixed(1)}" y="${hH - 14}" text-anchor="middle" font-size="10" fill="#475569">${String(h).padStart(2, '0')}</text>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${hW} ${hH}" style="width:100%;height:auto;min-width:440px;display:block">${hb}</svg>`;
+}
+
+function renderOpdSubView() {
+  const ob = getActiveOpdBucket();
+  const os = ob.summary || {};
+  const isComp = opdScope === 'complete' && D.opdAll && D.opdAll.summary;
+  const allCases = os.all_cases ?? D.opdAll?.summary?.cases ?? os.cases;
+  const allHosp = os.all_hospital_count ?? D.opdAll?.summary?.hospital_count ?? os.hospital_count;
+  const compPct = os.complete_percent != null ? os.complete_percent : (allCases ? Number((os.cases / allCases * 100).toFixed(1)) : 0);
+
   const kpis = [
-    { label: 'OPD เคสทั้งหมด (16 รพ.)', val: fmt(os.cases), foot: `เฉลี่ย ${os.avg_usage} นาที · ข้อมูลครบ ${os.complete_percent}%`, color: '#0284c7' },
-    { label: 'OPD รอพบแพทย์เฉลี่ย', val: `${os.avg_doctor_wait} น.`, foot: `<span class="badge b-rose">คอขวดหลัก</span> Trimmed ${os.trim_doctor_wait} น.`, color: '#e11d48' },
-    { label: 'ER เคสทั้งหมด (15 รพ.)', val: fmt(es.cases), foot: `เฉลี่ย ${es.avg_usage} นาที · Admit ${es.admit_percent}%`, color: '#0f766e' },
-    { label: 'ER Door-to-Doctor (เป้า≤20)', val: `${es.avg_er_door} น.`, foot: `<span class="badge b-rose">ผ่านเกณฑ์ ${es.within_er_door_percent}%</span>`, color: '#e11d48' },
-    { label: 'ER Out (เป้า≤30)', val: `${es.avg_er_out} น.`, foot: `<span class="badge b-amber">ผ่านเกณฑ์ ${es.within_er_out_percent}%</span>`, color: '#d97706' },
+    {
+      label: isComp ? 'OPD เคสวิเคราะห์ (ข้อมูลครบ)' : 'OPD เคสทั้งหมด',
+      val: fmt(os.cases),
+      foot: isComp
+        ? `<span class="badge b-blue">ข้อมูลครบ ${compPct}%</span> <span>จากทั้งหมด ${fmt(allCases)} เคส</span>`
+        : `<span class="badge b-slate">ข้อมูลครบ ${compPct}%</span> <span>ครบ ${fmt(os.n_complete)} เคส</span>`,
+      color: '#0284c7'
+    },
+    {
+      label: 'OPD เวลาเฉลี่ยรวม',
+      val: `${fmt1(os.avg_usage)} น.`,
+      foot: `<span class="badge ${(os.within_target_percent||0)>=50?'b-green':(os.within_target_percent||0)>=25?'b-amber':'b-rose'}">≤120น. ${os.within_target_percent ?? '—'}%</span> <span>${os.hospital_count ?? '—'}/${allHosp ?? '—'} รพ.</span>`,
+      color: '#0f766e'
+    },
+    {
+      label: 'รอพบแพทย์เฉลี่ย',
+      val: `${fmt1(os.avg_doctor_wait)} น.`,
+      foot: `<span class="badge b-rose">คอขวดหลัก</span> ${os.trim_doctor_wait != null ? `Trimmed ${fmt1(os.trim_doctor_wait)} น.` : ''}`,
+      color: '#e11d48'
+    },
+    {
+      label: 'รอคัดกรอง / พบแพทย์',
+      val: `${fmt1(os.avg_screen_wait)} / ${fmt1(os.avg_doctor)} น.`,
+      foot: `<span>รับยาเฉลี่ย <strong>${fmt1(os.avg_drug)} น.</strong></span>`,
+      color: '#4f46e5'
+    },
+    {
+      label: 'ผ่านเกณฑ์ ≤120 นาที',
+      val: `${os.within_target_percent != null ? os.within_target_percent + '%' : '—'}`,
+      foot: `<span>${fmt(os.within_target)} / ${fmt(os.n_usage ?? os.cases)} เคส</span>`,
+      color: '#059669'
+    },
   ];
-  document.getElementById('opder-kpis').innerHTML = kpis.map(k => `
+  document.getElementById('opd-kpis').innerHTML = kpis.map(k => `
     <div class="kpi" style="--accent:${k.color}">
       <div class="kpi-label">${k.label}</div>
       <div class="kpi-value">${k.val}</div>
       <div class="kpi-foot">${k.foot}</div>
     </div>`).join('');
 
-  // OPD Stages SVG
+  // OPD Stages SVG (include Lab & X-ray if non-null)
   const stages = [
     { lbl: 'รอคัดกรอง', avg: os.avg_screen_wait, trim: os.trim_screen_wait },
     { lbl: 'รอพบแพทย์', avg: os.avg_doctor_wait, trim: os.trim_doctor_wait },
     { lbl: 'พบแพทย์', avg: os.avg_doctor, trim: os.trim_doctor },
     { lbl: 'รับยา', avg: os.avg_drug, trim: os.trim_drug },
   ];
-  const sW = 520, sH = 190, spl = 88, spr = 56, smax = 160;
+  if (os.avg_lab != null) stages.push({ lbl: 'รอ Lab', avg: os.avg_lab, trim: os.trim_lab });
+  if (os.avg_xray != null) stages.push({ lbl: 'รอ X-ray', avg: os.avg_xray, trim: os.trim_xray });
+
+  const sW = 520, sRow = 40, sH = stages.length * sRow + 24, spl = 88, spr = 68;
+  const smax = Math.max(...stages.map(s => Math.max(s.avg || 0, s.trim || 0)), 120) * 1.1;
   let sb = '';
   stages.forEach((s, i) => {
-    const y = i * 40 + 18;
-    const w1 = s.avg / smax * (sW - spl - spr);
-    const w2 = s.trim / smax * (sW - spl - spr);
-    sb += `<text x="${spl-8}" y="${y+13}" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">${s.lbl}</text>
-      <rect x="${spl}" y="${y}" width="${w1}" height="12" rx="3" fill="${s.lbl==='รอพบแพทย์'?'#e11d48':'#0284c7'}"/>
-      <text x="${spl+w1+5}" y="${y+10}" font-size="11" fill="#0f172a" font-weight="600">${s.avg} น.</text>
-      <rect x="${spl}" y="${y+14}" width="${w2}" height="9" rx="2" fill="#94a3b8"/>
-      <text x="${spl+w2+5}" y="${y+22}" font-size="10" fill="#64748b">trimmed ${s.trim}</text>`;
+    const y = i * sRow + 14;
+    const v1 = s.avg || 0, v2 = s.trim || 0;
+    const w1 = v1 / smax * (sW - spl - spr);
+    const w2 = v2 / smax * (sW - spl - spr);
+    sb += `<text x="${spl - 8}" y="${y + 13}" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">${s.lbl}</text>
+      <rect x="${spl}" y="${y}" width="${Math.max(w1, 2)}" height="12" rx="3" fill="${s.lbl === 'รอพบแพทย์' ? '#e11d48' : '#0284c7'}"/>
+      <text x="${spl + w1 + 5}" y="${y + 10}" font-size="11" fill="#0f172a" font-weight="600">${fmt1(s.avg)} น.</text>`;
+    if (s.trim != null) {
+      sb += `<rect x="${spl}" y="${y + 14}" width="${Math.max(w2, 2)}" height="9" rx="2" fill="#94a3b8"/>
+        <text x="${spl + w2 + 5}" y="${y + 22}" font-size="10" fill="#64748b">trimmed ${fmt1(s.trim)}</text>`;
+    }
   });
   document.getElementById('chart-opd-stages').innerHTML = `<svg viewBox="0 0 ${sW} ${sH}" style="width:100%;height:auto;display:block">${sb}</svg>`;
 
+  // OPD Histogram SVG
+  const histEl = document.getElementById('chart-opd-hist');
+  const hist = ob.histogram || [];
+  if (hist.length) {
+    const W = 520, H = 195, pl = 46, pr = 14, pt = 16, pb = 42;
+    const cw = W - pl - pr, ch = H - pt - pb;
+    const hMax = Math.max(...hist.map(x => x.cases || 0), 1);
+    const bw = cw / hist.length;
+    let hsvg = '';
+    for (let i = 0; i <= 4; i++) {
+      const y = pt + ch - (ch * i / 4);
+      hsvg += `<line x1="${pl}" y1="${y}" x2="${W - pr}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+        <text x="${pl - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(Math.round(hMax * i / 4))}</text>`;
+    }
+    hist.forEach((b, i) => {
+      const x = pl + i * bw;
+      const bh = (b.cases || 0) / hMax * ch;
+      const inTarget = b.max != null ? b.max <= 120 : i < 2;
+      const col = inTarget ? '#059669' : '#0284c7';
+      const lbl = b.label || `${b.min ?? ''}-${b.max ?? '+'}`;
+      hsvg += `<rect x="${(x + 3).toFixed(1)}" y="${(pt + ch - bh).toFixed(1)}" width="${Math.max(bw - 6, 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.88"
+        onmousemove="showTip(event,'<b>ช่วง ${lbl} นาที</b><br>จำนวนเคส: <b>${fmt(b.cases)}</b>')" onmouseleave="hideTip()"/>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${H - 18}" text-anchor="middle" font-size="9.5" fill="#475569">${lbl}</text>`;
+    });
+    histEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${hsvg}</svg>
+      <div style="font-size:11px;color:#64748b;margin-top:2px;display:flex;gap:12px">
+        <span><span style="display:inline-block;width:9px;height:9px;background:#059669;border-radius:2px"></span> ≤120 นาที (ผ่านเกณฑ์)</span>
+        <span><span style="display:inline-block;width:9px;height:9px;background:#0284c7;border-radius:2px"></span> >120 นาที</span>
+      </div>`;
+  } else {
+    histEl.innerHTML = `<div class="r5-note" style="margin-top:0">กราฟ Histogram จะแสดงอัตโนมัติหลังนำเข้าไฟล์ <code>opder-latest.json</code> จาก <code>pull-opder-console.js</code> เวอร์ชันล่าสุด</div>`;
+  }
+
+  // OPD Weekday SVG
+  const wdEl = document.getElementById('chart-opd-weekday');
+  const wdNames = { 1: 'อา.', 2: 'จ.', 3: 'อ.', 4: 'พ.', 5: 'พฤ.', 6: 'ศ.', 7: 'ส.' };
+  const wdOrder = [2, 3, 4, 5, 6, 7, 1];
+  const wdMap = Object.fromEntries((ob.weekday || []).map(x => [x.weekday, x]));
+  const wdRows = wdOrder.map(w => ({ w, name: wdNames[w], ...(wdMap[w] || { cases: 0, avg_usage: 0 }) }));
+  const wdW = 420, wdH = 215, wdpl = 40, wdpr = 14, wdpt = 20, wdpb = 34;
+  const wdMax = Math.max(...wdRows.map(x => x.avg_usage || 0), 120);
+  const wdbw = (wdW - wdpl - wdpr) / 7;
+  let wsvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = wdpt + (wdH - wdpt - wdpb) * (1 - i / 4);
+    wsvg += `<line x1="${wdpl}" y1="${y}" x2="${wdW - wdpr}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+      <text x="${wdpl - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(wdMax * i / 4)}</text>`;
+  }
+  const y120 = wdpt + (wdH - wdpt - wdpb) * (1 - 120 / wdMax);
+  wsvg += `<line x1="${wdpl}" y1="${y120}" x2="${wdW - wdpr}" y2="${y120}" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+  wdRows.forEach((r, i) => {
+    const x = wdpl + i * wdbw;
+    const v = r.avg_usage || 0;
+    const bh = v / wdMax * (wdH - wdpt - wdpb);
+    const col = v <= 120 ? '#059669' : (v >= 240 ? '#e11d48' : '#0284c7');
+    wsvg += `<rect x="${(x + 7).toFixed(1)}" y="${(wdpt + (wdH - wdpt - wdpb) - bh).toFixed(1)}" width="${Math.max(wdbw - 14, 12).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${col}" opacity="0.88"
+      onmousemove="showTip(event,'<b>วัน${r.name}</b><br>เฉลี่ย: <b>${fmt1(v)} นาที</b><br>จำนวนเคส: <b>${fmt(r.cases)}</b>${r.trim_usage != null ? `<br>Trimmed: ${fmt1(r.trim_usage)} น.` : ''}')" onmouseleave="hideTip()"/>
+      <text x="${(x + wdbw / 2).toFixed(1)}" y="${(wdpt + (wdH - wdpt - wdpb) - bh - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">${v ? Math.round(v) : ''}</text>
+      <text x="${(x + wdbw / 2).toFixed(1)}" y="${wdH - 14}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${r.name}</text>`;
+  });
+  wdEl.innerHTML = `<svg viewBox="0 0 ${wdW} ${wdH}" style="width:100%;height:auto;display:block">${wsvg}</svg>`;
+
+  // OPD Hours SVG
+  renderBarHourSVG('chart-opd-hours', ob.hour || [], '#0284c7', false);
+
+  // OPD Month (show card if present)
+  const mCard = document.getElementById('opd-month-card');
+  const mArr = ob.month || [];
+  if (mCard && mArr.length) {
+    mCard.style.display = 'block';
+    const mW = 720, mH = 180, mpl = 46, mpr = 20, mpt = 18, mpb = 34;
+    const mMax = Math.max(...mArr.map(x => x.avg_usage || 0), 120);
+    const mbw = (mW - mpl - mpr) / Math.max(mArr.length, 1);
+    let msvg = '';
+    mArr.forEach((m, i) => {
+      const x = mpl + i * mbw;
+      const v = m.avg_usage || 0;
+      const bh = v / mMax * (mH - mpt - mpb);
+      const lbl = m.month || m.ym || m.label || `#${i + 1}`;
+      msvg += `<rect x="${(x + mbw * 0.2).toFixed(1)}" y="${(mpt + (mH - mpt - mpb) - bh).toFixed(1)}" width="${Math.min(mbw * 0.6, 56).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="#0f766e" opacity="0.88"
+        onmousemove="showTip(event,'<b>${lbl}</b><br>เฉลี่ย: <b>${fmt1(v)} นาที</b><br>เคส: <b>${fmt(m.cases)}</b>')" onmouseleave="hideTip()"/>
+        <text x="${(x + mbw * 0.5).toFixed(1)}" y="${mH - 12}" text-anchor="middle" font-size="11" fill="#334155">${lbl}</text>`;
+    });
+    document.getElementById('chart-opd-month').innerHTML = `<svg viewBox="0 0 ${mW} ${mH}" style="width:100%;height:auto;display:block">${msvg}</svg>`;
+  } else if (mCard) {
+    mCard.style.display = 'none';
+  }
+
+  // OPD by_splevel table
+  const spBody = document.getElementById('opd-splevel-tbody');
+  const spList = ob.by_splevel || [];
+  if (spBody) {
+    spBody.innerHTML = spList.map(r => `
+      <tr>
+        <td><span class="badge b-teal">${r.splevel}</span></td>
+        <td class="center">${r.hospital_count ?? '—'}</td>
+        <td class="num">${fmt(r.cases)}</td>
+        <td class="num"><strong>${fmt1(r.avg_usage)}</strong></td>
+        <td class="num"><span class="badge ${(r.within_target_percent||0)>=50?'b-green':(r.within_target_percent||0)>=25?'b-amber':'b-rose'}">${r.within_target_percent != null ? r.within_target_percent + '%' : '—'}</span></td>
+        <td class="num">${fmt1(r.avg_screen_wait)}</td>
+        <td class="num" style="font-weight:600;color:${(r.avg_doctor_wait||0)>=150?'#be123c':'#0f172a'}">${fmt1(r.avg_doctor_wait)}</td>
+        <td class="num">${fmt1(r.avg_doctor)}</td>
+        <td class="num">${fmt1(r.avg_drug)}</td>
+        <td class="num">${r.complete_percent != null ? r.complete_percent + '%' : '—'}</td>
+      </tr>`).join('');
+  }
+
+  renderOpdTable();
+}
+
+function renderErSubView() {
+  const es = D.er.summary || {};
+  const kpis = [
+    { label: `ER เคสทั้งหมด (${es.hospital_count ?? '—'} รพ.)`, val: fmt(es.cases), foot: `ข้อมูลครบ ${es.complete_percent ?? '—'}% · ฐานเวลา ${fmt(es.n_usage)}`, color: '#0f766e' },
+    { label: 'เวลาอยู่ใน ER เฉลี่ย', val: `${fmt1(es.avg_usage)} น.`, foot: `<span class="badge ${(es.within_target_percent||0)>=80?'b-green':(es.within_target_percent||0)>=60?'b-amber':'b-rose'}">≤120น. ${es.within_target_percent ?? '—'}%</span>`, color: '#0284c7' },
+    { label: 'Door-to-Doctor (เป้า≤20)', val: `${fmt1(es.avg_er_door ?? es.avg_doctor_wait)} น.`, foot: `<span class="badge ${(es.within_er_door_percent||0)>=50?'b-green':'b-rose'}">ผ่านเกณฑ์ ${es.within_er_door_percent ?? '—'}%</span>`, color: '#e11d48' },
+    { label: 'ER Work (≤70) / Out (≤30)', val: `${fmt1(es.avg_er_work)} / ${fmt1(es.avg_er_out)} น.`, foot: `<span>ผ่าน ${es.within_er_work_percent ?? '—'}% / ${es.within_er_out_percent ?? '—'}%</span>`, color: '#d97706' },
+    { label: 'อัตรา Admit', val: `${es.admit_percent != null ? es.admit_percent + '%' : '—'}`, foot: `<span>${fmt(es.n_admit)} ราย · เฉลี่ย ${fmt1(es.avg_usage_admit)} น.</span>`, color: '#4f46e5' },
+  ];
+  document.getElementById('er-kpis').innerHTML = kpis.map(k => `
+    <div class="kpi" style="--accent:${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-foot">${k.foot}</div>
+    </div>`).join('');
+
   // ER Targets SVG
   const et = [
-    { lbl: 'Door-to-Doc', val: es.avg_er_door, tgt: 20, pass: es.within_er_door_percent },
-    { lbl: 'ER Work', val: es.avg_er_work, tgt: 70, pass: es.within_er_work_percent },
-    { lbl: 'ER Out', val: es.avg_er_out, tgt: 30, pass: es.within_er_out_percent },
+    { lbl: 'Door-to-Doc', val: es.avg_er_door ?? es.avg_doctor_wait ?? 0, tgt: 20, pass: es.within_er_door_percent },
+    { lbl: 'ER Work', val: es.avg_er_work ?? es.avg_doctor ?? 0, tgt: 70, pass: es.within_er_work_percent },
+    { lbl: 'ER Out', val: es.avg_er_out ?? 0, tgt: 30, pass: es.within_er_out_percent },
   ];
-  const emax = 125;
+  const sW = 520, sH = 190, spl = 88, spr = 78;
+  const emax = Math.max(...et.map(x => Math.max(x.val, x.tgt)), 110) * 1.15;
   let eb = '';
   et.forEach((s, i) => {
-    const y = i * 50 + 22;
-    const w = s.val / emax * (sW - spl - spr - 18);
-    const wt = s.tgt / emax * (sW - spl - spr - 18);
+    const y = i * 52 + 22;
+    const w = s.val / emax * (sW - spl - spr);
+    const wt = s.tgt / emax * (sW - spl - spr);
     const col = s.val <= s.tgt ? '#059669' : '#e11d48';
-    eb += `<text x="${spl-8}" y="${y+15}" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">${s.lbl}</text>
-      <rect x="${spl}" y="${y}" width="${sW-spl-spr-18}" height="20" rx="4" fill="#f1f5f9"/>
-      <rect x="${spl}" y="${y}" width="${w}" height="20" rx="4" fill="${col}" opacity="0.88"/>
-      <line x1="${spl+wt}" y1="${y-5}" x2="${spl+wt}" y2="${y+25}" stroke="#0f172a" stroke-width="2" stroke-dasharray="3,2"/>
-      <text x="${spl+wt}" y="${y-8}" text-anchor="middle" font-size="10" fill="#0f172a">เป้า ${s.tgt}</text>
-      <text x="${spl+Math.max(w,wt)+6}" y="${y+14}" font-size="11.5" font-weight="600" fill="${col}">${s.val} น. (${s.pass}%)</text>`;
+    eb += `<text x="${spl - 8}" y="${y + 15}" text-anchor="end" font-size="12.5" font-weight="600" fill="#1e293b">${s.lbl}</text>
+      <rect x="${spl}" y="${y}" width="${sW - spl - spr}" height="20" rx="4" fill="#f1f5f9"/>
+      <rect x="${spl}" y="${y}" width="${Math.max(w, 2)}" height="20" rx="4" fill="${col}" opacity="0.88"/>
+      <line x1="${spl + wt}" y1="${y - 5}" x2="${spl + wt}" y2="${y + 25}" stroke="#0f172a" stroke-width="2" stroke-dasharray="3,2"/>
+      <text x="${spl + wt}" y="${y - 8}" text-anchor="middle" font-size="10" fill="#0f172a">เป้า ${s.tgt}</text>
+      <text x="${spl + Math.max(w, wt) + 6}" y="${y + 14}" font-size="11.5" font-weight="600" fill="${col}">${fmt1(s.val)} น.${s.pass != null ? ` (${s.pass}%)` : ''}</text>`;
   });
   document.getElementById('chart-er-stages').innerHTML = `<svg viewBox="0 0 ${sW} ${sH}" style="width:100%;height:auto;display:block">${eb}</svg>`;
 
-  // Peak hours SVG
-  const hMapO = Object.fromEntries(D.opd.hour.map(x => [x.hour, x.cases]));
-  const hMapE = Object.fromEntries(D.er.hour.map(x => [x.hour, x.cases]));
-  const hW = 640, hH = 220, hpl = 46, hpr = 16, hpt = 16, hpb = 34;
-  const hMax = Math.max(...D.opd.hour.map(x=>x.cases), 1);
-  const hbw = (hW - hpl - hpr) / 24;
-  let hb = '';
-  for (let i = 0; i <= 4; i++) {
-    const y = hpt + (hH-hpt-hpb) * (1 - i/4);
-    hb += `<line x1="${hpl}" y1="${y}" x2="${hW-hpr}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-      <text x="${hpl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(hMax*i/4)}</text>`;
-  }
-  for (let h = 0; h < 24; h++) {
-    const vo = hMapO[h] || 0, ve = hMapE[h] || 0;
-    const x = hpl + h * hbw;
-    const ho = vo / hMax * (hH-hpt-hpb);
-    const he = ve / hMax * (hH-hpt-hpb);
-    hb += `<rect x="${x+1}" y="${hpt+(hH-hpt-hpb)-ho}" width="${hbw*0.58}" height="${ho}" rx="2" fill="#0284c7"
-      onmousemove="showTip(event,'<b>เวลา ${String(h).padStart(2,'0')}:00 น.</b><br>OPD: <b>${fmt(vo)}</b> เคส<br>ER: <b>${fmt(ve)}</b> เคส')" onmouseleave="hideTip()"/>`;
-    hb += `<rect x="${x+hbw*0.58+1}" y="${hpt+(hH-hpt-hpb)-he}" width="${hbw*0.32}" height="${he}" rx="2" fill="#e11d48" pointer-events="none"/>`;
-    if (h % 2 === 0) hb += `<text x="${x+hbw/2}" y="${hH-14}" text-anchor="middle" font-size="10" fill="#475569">${String(h).padStart(2,'0')}</text>`;
-  }
-  document.getElementById('chart-hours').innerHTML = `<svg viewBox="0 0 ${hW} ${hH}" style="width:100%;height:auto;min-width:460px;display:block">${hb}</svg>
-    <div style="font-size:11.5px;color:#64748b;margin-top:4px;display:flex;gap:14px">
-      <span><span style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:2px"></span> OPD</span>
-      <span><span style="display:inline-block;width:10px;height:10px;background:#e11d48;border-radius:2px"></span> ER</span>
-    </div>`;
-
-  // Triage table
+  // Triage table (apply MOPH ERP display rules for Triage 1 & 2, preserve raw in title tooltip)
   const tNames = {'1':'1 วิกฤต (Red)','2':'2 ฉุกเฉิน (Pink)','3':'3 เร่งด่วน (Yellow)','4':'4 ไม่รุนแรง (Green)','5':'5 ทั่วไป (White)','-':'ไม่ระบุ Triage'};
-  document.getElementById('triage-tbody').innerHTML = D.er.by_triage.map(t => `
-    <tr>
-      <td><strong>${tNames[t.triage] || t.triage}</strong></td>
-      <td class="num">${fmt(t.cases)}</td>
-      <td class="num">${fmt1(t.avg_usage)}</td>
-      <td class="num">${fmt1(t.avg_er_door ?? t.avg_doctor_wait)}</td>
-      <td class="num">${t.within_er_door_percent != null ? `<span class="badge ${t.within_er_door_percent>=50?'b-green':t.within_er_door_percent>=25?'b-amber':'b-rose'}">${t.within_er_door_percent}%</span>` : '—'}</td>
-      <td class="num">${t.admit_percent != null ? t.admit_percent + '%' : '—'}</td>
-    </tr>`).join('');
+  document.getElementById('triage-tbody').innerHTML = (D.er.by_triage || []).map(t => {
+    const rawDoc = t.avg_er_door ?? t.avg_doctor_wait;
+    const scrCell = t.triage === '1'
+      ? `<span class="badge b-rose" title="ค่าดิบจาก API: ${fmt1(t.avg_screen_wait)} น.">ตรวจทันที</span>`
+      : (t.triage === '2' ? `<span style="color:#94a3b8" title="ค่าดิบจาก API: ${fmt1(t.avg_screen_wait)} น.">—</span>` : fmt1(t.avg_screen_wait));
+    const docCell = t.triage === '1'
+      ? `<span class="badge b-rose" title="ค่าดิบจาก API: ${fmt1(rawDoc)} น.">ตรวจทันที</span>`
+      : (t.triage === '2' && rawDoc != null
+        ? `<span title="ค่าดิบ ${fmt1(rawDoc)} น. (หัก 15 น. ตามเกณฑ์ MOPH ERP)">${fmt1(Math.max(0, rawDoc - 15))}</span>`
+        : fmt1(rawDoc));
+    const pctCell = t.within_target_percent != null
+      ? `<span class="badge ${t.within_target_percent>=80?'b-green':t.within_target_percent>=60?'b-amber':'b-rose'}">${t.within_target_percent}%</span>`
+      : '—';
+    return `
+      <tr>
+        <td><strong>${tNames[t.triage] || t.triage}</strong></td>
+        <td class="num">${fmt(t.cases)}</td>
+        <td class="num">${scrCell}</td>
+        <td class="num">${docCell}</td>
+        <td class="num"><strong>${fmt1(t.avg_usage)}</strong></td>
+        <td class="num">${pctCell}</td>
+        <td class="num">${t.admit_percent != null ? t.admit_percent + '%' : '—'}</td>
+      </tr>`;
+  }).join('');
 
-  renderOpdTable();
+  // ER Hours SVG
+  renderBarHourSVG('chart-er-hours', D.er.hour || [], '#e11d48', true);
+
+  // ER by_splevel table
+  const erSpBody = document.getElementById('er-splevel-tbody');
+  const erSp = D.er.by_splevel || [];
+  if (erSpBody) {
+    if (erSp.length) {
+      erSpBody.innerHTML = erSp.map(r => `
+        <tr>
+          <td><span class="badge b-teal">${r.splevel}</span></td>
+          <td class="center">${r.hospital_count ?? '—'}</td>
+          <td class="num">${fmt(r.cases)}</td>
+          <td class="num"><strong>${fmt1(r.avg_usage)}</strong></td>
+          <td class="num"><span class="badge ${(r.within_target_percent||0)>=80?'b-green':(r.within_target_percent||0)>=60?'b-amber':'b-rose'}">${r.within_target_percent != null ? r.within_target_percent + '%' : '—'}</span></td>
+          <td class="num">${r.admit_percent != null ? r.admit_percent + '%' : '—'}</td>
+        </tr>`).join('');
+    } else {
+      erSpBody.innerHTML = `<tr><td colspan="6" class="center" style="color:#64748b;padding:18px">ไม่มีข้อมูลแยกตามระดับ รพ. ในชุด ER รอบนี้</td></tr>`;
+    }
+  }
+
   renderErTable();
+}
+
+function renderOpdEr() {
+  syncOpdErToolbarUI();
+  renderRegion5OpdEr();
+  renderOpdSubView();
+  renderErSubView();
 }
 
 let opdSort = { k: 'cases', dir: -1 };
 function renderOpdTable() {
-  const rows = D.units.filter(u => u.opd).map(u => ({ code: u.code, name: u.name, district: u.district, splevel: u.splevel, ...u.opd }));
+  const rows = D.units.map(u => {
+    const o = getActiveOpdUnitData(u);
+    return o ? { code: u.code, name: u.name, district: u.district, splevel: u.splevel, ...o } : null;
+  }).filter(Boolean);
+  const titleEl = document.getElementById('opd-table-title');
+  if (titleEl) titleEl.textContent = `ตารางเปรียบเทียบ OPD รายโรงพยาบาล (${rows.length} แห่ง · ${opdScope === 'complete' && D.opdAll ? 'ข้อมูลครบถ้วน' : 'ทุกเคส'})`;
   rows.sort((a,b) => {
     const va = a[opdSort.k] ?? -1, vb = b[opdSort.k] ?? -1;
     return typeof va === 'string' ? va.localeCompare(vb,'th') * opdSort.dir : (va - vb) * opdSort.dir;
@@ -2033,12 +2470,12 @@ function renderOpdTable() {
       <td class="center"><span class="badge b-teal">${r.splevel}</span></td>
       <td class="num">${fmt(r.cases)}</td>
       <td class="num"><strong>${fmt1(r.avg_usage)}</strong></td>
-      <td class="num"><span class="badge ${r.within_target_percent>=50?'b-green':r.within_target_percent>=25?'b-amber':'b-rose'}">${r.within_target_percent}%</span></td>
+      <td class="num"><span class="badge ${(r.within_target_percent||0)>=50?'b-green':(r.within_target_percent||0)>=25?'b-amber':'b-rose'}">${r.within_target_percent != null ? r.within_target_percent + '%' : '—'}</span></td>
       <td class="num">${fmt1(r.avg_screen_wait)}</td>
-      <td class="num" style="font-weight:600;color:${r.avg_doctor_wait>=150?'#be123c':'#0f172a'}">${fmt1(r.avg_doctor_wait)}</td>
+      <td class="num" style="font-weight:600;color:${(r.avg_doctor_wait||0)>=150?'#be123c':'#0f172a'}">${fmt1(r.avg_doctor_wait)}</td>
       <td class="num">${fmt1(r.avg_doctor)}</td>
       <td class="num">${fmt1(r.avg_drug)}</td>
-      <td class="num">${r.complete_percent}%</td>
+      <td class="num">${r.complete_percent != null ? r.complete_percent + '%' : '—'}</td>
     </tr>`).join('');
 }
 document.querySelectorAll('#opd-table thead th[data-k]').forEach(th => {
@@ -2052,6 +2489,8 @@ document.querySelectorAll('#opd-table thead th[data-k]').forEach(th => {
 let erSort = { k: 'cases', dir: -1 };
 function renderErTable() {
   const rows = D.units.filter(u => u.er).map(u => ({ code: u.code, name: u.name, district: u.district, splevel: u.splevel, ...u.er }));
+  const titleEl = document.getElementById('er-table-title');
+  if (titleEl) titleEl.textContent = `ตารางเปรียบเทียบ ER รายโรงพยาบาล (${rows.length} แห่ง)`;
   rows.sort((a,b) => {
     const va = a[erSort.k] ?? -1, vb = b[erSort.k] ?? -1;
     return typeof va === 'string' ? va.localeCompare(vb,'th') * erSort.dir : (va - vb) * erSort.dir;
@@ -2063,7 +2502,7 @@ function renderErTable() {
       <td class="center"><span class="badge b-teal">${r.splevel}</span></td>
       <td class="num">${fmt(r.cases)}</td>
       <td class="num"><strong>${fmt1(r.avg_usage)}</strong></td>
-      <td class="num"><span class="badge ${r.within_target_percent>=80?'b-green':r.within_target_percent>=60?'b-amber':'b-rose'}">${r.within_target_percent}%</span></td>
+      <td class="num"><span class="badge ${(r.within_target_percent||0)>=80?'b-green':(r.within_target_percent||0)>=60?'b-amber':'b-rose'}">${r.within_target_percent != null ? r.within_target_percent + '%' : '—'}</span></td>
       <td class="num" style="font-weight:600;color:${(r.avg_er_door||0)>100?'#be123c':'#0f172a'}">${fmt1(r.avg_er_door)}</td>
       <td class="num">${r.within_er_door_percent != null ? r.within_er_door_percent + '%' : '—'}</td>
       <td class="num">${fmt1(r.avg_er_work)}</td>
@@ -2129,19 +2568,20 @@ function openUnitDrawer(code) {
     </div>
   `;
 
-  if (u.opd) {
-    const o = u.opd;
+  const activeOpd = getActiveOpdUnitData(u);
+  if (activeOpd) {
+    const o = activeOpd;
     body += `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <div class="card-title">2. ระยะเวลารอคอย OPD (MOPH ERP)</div>
+          <div class="card-title">2. ระยะเวลารอคอย OPD (MOPH ERP${opdScope === 'complete' && D.opdAll ? ' · ข้อมูลครบถ้วน' : ''})</div>
           ${o.tz_suspect ? `<span class="badge b-amber">⚠ tz_suspect: ${o.tz_suspect}</span>` : `<span class="badge b-green">ข้อมูลปกติ</span>`}
         </div>
         <div class="mini-kpi-grid" style="margin-bottom:12px">
-          <div class="mini-kpi"><div class="l">เคสทั้งหมด</div><div class="v">${fmt(o.cases)}</div><div class="s">เก็บข้อมูล ${o.days} วัน</div></div>
-          <div class="mini-kpi"><div class="l">เฉลี่ยรวม</div><div class="v">${fmt1(o.avg_usage)} น.</div><div class="s">ผ่าน ≤120น. = <strong>${o.within_target_percent}%</strong></div></div>
-          <div class="mini-kpi"><div class="l">รอพบแพทย์</div><div class="v" style="color:${o.avg_doctor_wait>=150?'#e11d48':'#0f172a'}">${fmt1(o.avg_doctor_wait)} น.</div><div class="s">คัดกรอง ${fmt1(o.avg_screen_wait)} น.</div></div>
-          <div class="mini-kpi"><div class="l">พบแพทย์ / รับยา</div><div class="v">${fmt1(o.avg_doctor)} / ${fmt1(o.avg_drug)}</div><div class="s">ข้อมูลครบ ${o.complete_percent}%</div></div>
+          <div class="mini-kpi"><div class="l">เคส</div><div class="v">${fmt(o.cases)}</div><div class="s">เก็บข้อมูล ${o.days ?? '—'} วัน</div></div>
+          <div class="mini-kpi"><div class="l">เฉลี่ยรวม</div><div class="v">${fmt1(o.avg_usage)} น.</div><div class="s">ผ่าน ≤120น. = <strong>${o.within_target_percent ?? '—'}%</strong></div></div>
+          <div class="mini-kpi"><div class="l">รอพบแพทย์</div><div class="v" style="color:${(o.avg_doctor_wait||0)>=150?'#e11d48':'#0f172a'}">${fmt1(o.avg_doctor_wait)} น.</div><div class="s">คัดกรอง ${fmt1(o.avg_screen_wait)} น.</div></div>
+          <div class="mini-kpi"><div class="l">พบแพทย์ / รับยา</div><div class="v">${fmt1(o.avg_doctor)} / ${fmt1(o.avg_drug)}</div><div class="s">ข้อมูลครบ ${o.complete_percent ?? '—'}%</div></div>
         </div>
       </div>`;
   } else {
@@ -2157,10 +2597,10 @@ function openUnitDrawer(code) {
           ${e.tz_suspect ? `<span class="badge b-amber">⚠ tz_suspect: ${e.tz_suspect}</span>` : `<span class="badge b-green">ข้อมูลปกติ</span>`}
         </div>
         <div class="mini-kpi-grid">
-          <div class="mini-kpi"><div class="l">เคส ER</div><div class="v">${fmt(e.cases)}</div><div class="s">Admit ${e.admit_percent}%</div></div>
-          <div class="mini-kpi"><div class="l">เฉลี่ยรวม</div><div class="v">${fmt1(e.avg_usage)} น.</div><div class="s">ผ่านเกณฑ์ ${e.within_target_percent}%</div></div>
-          <div class="mini-kpi"><div class="l">Door-to-Doc (≤20)</div><div class="v" style="color:${e.avg_er_door>20?'#e11d48':'#059669'}">${fmt1(e.avg_er_door)} น.</div><div class="s">ผ่าน ${e.within_er_door_percent}%</div></div>
-          <div class="mini-kpi"><div class="l">Work (≤70) / Out (≤30)</div><div class="v">${fmt1(e.avg_er_work)} / ${fmt1(e.avg_er_out)}</div><div class="s">ผ่าน ${e.within_er_work_percent}% / ${e.within_er_out_percent}%</div></div>
+          <div class="mini-kpi"><div class="l">เคส ER</div><div class="v">${fmt(e.cases)}</div><div class="s">Admit ${e.admit_percent ?? '—'}%</div></div>
+          <div class="mini-kpi"><div class="l">เฉลี่ยรวม</div><div class="v">${fmt1(e.avg_usage)} น.</div><div class="s">ผ่านเกณฑ์ ${e.within_target_percent ?? '—'}%</div></div>
+          <div class="mini-kpi"><div class="l">Door-to-Doc (≤20)</div><div class="v" style="color:${(e.avg_er_door||0)>20?'#e11d48':'#059669'}">${fmt1(e.avg_er_door)} น.</div><div class="s">ผ่าน ${e.within_er_door_percent ?? '—'}%</div></div>
+          <div class="mini-kpi"><div class="l">Work (≤70) / Out (≤30)</div><div class="v">${fmt1(e.avg_er_work)} / ${fmt1(e.avg_er_out)}</div><div class="s">ผ่าน ${e.within_er_work_percent ?? '—'}% / ${e.within_er_out_percent ?? '—'}%</div></div>
         </div>
       </div>`;
   }
@@ -2213,7 +2653,23 @@ function applyImportedJSON(raw) {
         by_splevel: raw.opd.by_splevel || D.opd.by_splevel || [],
         weekday: raw.opd.weekday || D.opd.weekday || [],
         hour: raw.opd.hour || D.opd.hour || [],
+        month: raw.opd.month || [],
+        histogram: raw.opd.histogram || [],
       };
+    }
+    if (raw.opdAll && raw.opdAll.summary) {
+      D.opdAll = {
+        summary: raw.opdAll.summary,
+        by_splevel: raw.opdAll.by_splevel || [],
+        weekday: raw.opdAll.weekday || [],
+        hour: raw.opdAll.hour || [],
+        month: raw.opdAll.month || [],
+        histogram: raw.opdAll.histogram || [],
+      };
+      opdScope = 'complete';
+    } else {
+      delete D.opdAll;
+      opdScope = 'all';
     }
     if (raw.er && raw.er.summary) {
       D.er = {
@@ -2222,6 +2678,8 @@ function applyImportedJSON(raw) {
         by_triage: raw.er.by_triage || D.er.by_triage || [],
         by_splevel: raw.er.by_splevel || D.er.by_splevel || [],
         hour: raw.er.hour || D.er.hour || [],
+        month: raw.er.month || [],
+        histogram: raw.er.histogram || [],
       };
     }
     let hospUpdated = 0;
@@ -2230,13 +2688,15 @@ function applyImportedJSON(raw) {
         const h = raw.hospitals[u.code];
         if (!h) return;
         if (h.opd) u.opd = h.opd;
+        if (h.opdAll) u.opdAll = h.opdAll;
+        else delete u.opdAll;
         if (h.er) u.er = h.er;
         hospUpdated++;
       });
-      // Recompute district OPD & ER case counts
+      // Recompute district OPD & ER case counts (use all cases if available for volume consistency)
       D.districts.forEach(d => {
         const du = D.units.filter(u => u.district === d.name);
-        d.opd_cases = du.reduce((s, u) => s + (u.opd?.cases || 0), 0);
+        d.opd_cases = du.reduce((s, u) => s + ((u.opdAll?.cases ?? u.opd?.cases) || 0), 0);
         d.er_cases = du.reduce((s, u) => s + (u.er?.cases || 0), 0);
       });
     }
@@ -2246,6 +2706,7 @@ function applyImportedJSON(raw) {
         region: 5,
         pulledAt: raw.region5.pulledAt || pAt,
         opd: raw.region5.opd || null,
+        opdAll: raw.region5.opdAll || null,
         er: raw.region5.er || null,
       };
       r5OpdCnt = raw.region5.opd?.provinces?.length || 0;
