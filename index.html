@@ -2249,7 +2249,8 @@ function renderOpdSubView() {
   if (hist.length) {
     const W = 520, H = 195, pl = 46, pr = 14, pt = 16, pb = 42;
     const cw = W - pl - pr, ch = H - pt - pb;
-    const hMax = Math.max(...hist.map(x => x.cases || 0), 1);
+    const hVal = x => Number(x?.cases ?? x?.count ?? x?.n ?? 0);
+    const hMax = Math.max(...hist.map(hVal), 1);
     const bw = cw / hist.length;
     let hsvg = '';
     for (let i = 0; i <= 4; i++) {
@@ -2259,12 +2260,13 @@ function renderOpdSubView() {
     }
     hist.forEach((b, i) => {
       const x = pl + i * bw;
-      const bh = (b.cases || 0) / hMax * ch;
+      const cnt = hVal(b);
+      const bh = cnt / hMax * ch;
       const inTarget = b.max != null ? b.max <= 120 : i < 2;
       const col = inTarget ? '#059669' : '#0284c7';
       const lbl = b.label || `${b.min ?? ''}-${b.max ?? '+'}`;
       hsvg += `<rect x="${(x + 3).toFixed(1)}" y="${(pt + ch - bh).toFixed(1)}" width="${Math.max(bw - 6, 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.88"
-        onmousemove="showTip(event,'<b>ช่วง ${lbl} นาที</b><br>จำนวนเคส: <b>${fmt(b.cases)}</b>')" onmouseleave="hideTip()"/>
+        onmousemove="showTip(event,'<b>ช่วง ${lbl} นาที</b><br>จำนวนเคส: <b>${fmt(cnt)}</b>')" onmouseleave="hideTip()"/>
         <text x="${(x + bw / 2).toFixed(1)}" y="${H - 18}" text-anchor="middle" font-size="9.5" fill="#475569">${lbl}</text>`;
     });
     histEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${hsvg}</svg>
