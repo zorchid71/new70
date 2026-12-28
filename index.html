@@ -537,7 +537,8 @@
         <span class="pill" id="pill-opder-time">OPD/ER: —</span>
         <span class="pill" id="pill-unit-count">19 / 19 หน่วยบริการ</span>
         <input type="file" id="import-json-input" accept=".json,application/json" style="display:none">
-        <button type="button" class="pill-btn" id="btn-import-json" title="นำเข้าไฟล์ health-latest.json (ตรวจสุขภาพ) หรือ opder-latest.json (OPD/ER)"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> นำเข้า JSON ใหม่</button>
+        <button type="button" class="pill-btn" id="btn-import-json" title="พรีวิวเฉพาะเครื่องนี้: นำเข้า health-latest.json หรือ opder-latest.json"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> นำเข้า JSON ใหม่</button>
+        <button type="button" class="pill-btn warn" id="btn-reset-local" style="display:none" title="ล้างข้อมูลพรีวิวเฉพาะเครื่อง แล้วกลับไปใช้ข้อมูลกลางล่าสุดจากเซิร์ฟเวอร์">↺ กลับค่ากลาง</button>
         <button type="button" class="pill-btn" id="btn-print-pdf" title="พิมพ์หรือบันทึกเป็น PDF สำหรับรายงานผู้บริหาร"><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> พิมพ์ / PDF</button>
       </div>
     </div>
@@ -2780,9 +2781,17 @@ document.getElementById('dr-close').addEventListener('click', closeDrawer);
 document.getElementById('drawer-backdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeDrawer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
-// ============ IMPORT JSON (Option 2B) ============
+// ============ IMPORT JSON & CENTRAL DATA SYNC ============
 const STORAGE_KEY = 'newyear70_imported_bundle_v2';
 const BASELINE_BUNDLE = JSON.parse(JSON.stringify(D));
+let SERVER_BUNDLE = JSON.parse(JSON.stringify(D));
+
+function normTs(ts) {
+  if (!ts) return '';
+  const m = String(ts).match(/(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::(\d{2}))?)?/);
+  if (!m) return '';
+  return `${m[1]} ${m[2] || '00:00'}:${m[3] || '00'}`;
+}
 
 function showImportToast(msg, isErr = false) {
   const el = document.getElementById('import-toast');
@@ -2796,13 +2805,15 @@ function showImportToast(msg, isErr = false) {
 function updateHeaderPills(isCustom = false) {
   const hs = D.healthSummary;
   const dt = D.meta.healthPulledLatest || D.meta.dateEnd || '';
-  const opdDt = D.meta.opdErPulled || '2026-12-25 14:16';
-  document.getElementById('pill-health-time').textContent = `ตรวจสุขภาพ: ${dt}${isCustom ? ' (นำเข้า)' : ''}`;
+  const opdDt = D.meta.opdErPulled || '2026-12-27 10:05';
+  document.getElementById('pill-health-time').textContent = `ตรวจสุขภาพ: ${dt}${isCustom ? ' (พรีวิวเฉพาะเครื่อง)' : ''}`;
   const opdPill = document.getElementById('pill-opder-time');
   if (opdPill) opdPill.textContent = `OPD/ER: ${opdDt}`;
   document.getElementById('pill-unit-count').textContent = `${hs.units_registered} / ${hs.units_total} หน่วยบริการ`;
+  const resetBtn = document.getElementById('btn-reset-local');
+  if (resetBtn) resetBtn.style.display = isCustom ? 'inline-flex' : 'none';
   const ft = document.getElementById('footer-web-updated');
-  if (ft) ft.textContent = `อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ ${dt} น. · OPD/ER ${opdDt} น.`;
+  if (ft) ft.textContent = `อัปเดตข้อมูลล่าสุด: ตรวจสุขภาพ ${dt} น. · OPD/ER ${opdDt} น.${isCustom ? ' (โหมดพรีวิวเฉพาะเครื่อง — กด "กลับค่ากลาง" เพื่อดูข้อมูลจากเซิร์ฟเวอร์)' : ''}`;
 }
 
 function applyImportedJSON(raw) {
@@ -2924,13 +2935,16 @@ function applyImportedJSON(raw) {
 
   // Merge incoming units onto existing baseline (keeps district, splevel, OPD & ER data)
   const incMap = Object.fromEntries(incomingUnits.map(u => [String(u.code), u]));
-  const prevOldTotal = D.healthSummary.total;
+  const isSameRound = Boolean(pulledAt && normTs(pulledAt) === normTs(D.meta.healthPulledLatest));
+  const prevOldTotal = isSameRound ? D.healthSummary.oldTotal : D.healthSummary.total;
   D.units.forEach(u => {
     const nu = incMap[u.code];
     if (!nu) return;
-    u.old_total = u.total;
-    u.old_active = u.active;
-    u.old_cancelled = u.cancelled;
+    if (!isSameRound) {
+      u.old_total = u.total;
+      u.old_active = u.active;
+      u.old_cancelled = u.cancelled;
+    }
     u.total = Number(nu.total ?? u.total);
     u.active = Number(nu.active ?? u.active);
     u.cancelled = Number(nu.cancelled ?? u.cancelled);
@@ -2963,7 +2977,7 @@ function applyImportedJSON(raw) {
   // Recompute districts
   D.districts.forEach(d => {
     const du = D.units.filter(u => u.district === d.name);
-    d.old_total = d.total;
+    if (!isSameRound) d.old_total = d.total;
     d.total = du.reduce((s, u) => s + u.total, 0);
     d.diff_total = d.total - d.old_total;
     d.active = du.reduce((s, u) => s + u.active, 0);
@@ -3176,11 +3190,42 @@ function rerenderAll(isCustom = false) {
   renderOpdEr();
 }
 
+function restoreBundle(src) {
+  const clone = JSON.parse(JSON.stringify(src));
+  Object.keys(D).forEach(k => { if (!(k in clone)) delete D[k]; });
+  Object.keys(clone).forEach(k => { D[k] = clone[k]; });
+  // Always keep verified population/target baselines from HTML
+  const baseMap = Object.fromEntries(BASELINE_BUNDLE.districts.map(x => [x.name, x]));
+  D.meta.populationTarget = BASELINE_BUNDLE.meta.populationTarget;
+  D.meta.opdTarget = BASELINE_BUNDLE.meta.opdTarget;
+  D.hdcTargets = BASELINE_BUNDLE.hdcTargets;
+  D.districts.forEach(d => {
+    const b = baseMap[d.name];
+    if (b) {
+      d.population = b.population;
+      d.opdTarget = b.opdTarget;
+      d.pct_target = Number((d.total / d.opdTarget * 100).toFixed(2));
+      d.per1000 = Number((d.total / d.population * 1000).toFixed(2));
+    }
+  });
+  if (D.opdAll && D.opdAll.summary) opdScope = 'complete';
+}
+
 function initImportUI() {
   const btn = document.getElementById('btn-import-json');
   const inp = document.getElementById('import-json-input');
+  const resetBtn = document.getElementById('btn-reset-local');
 
   btn.addEventListener('click', () => inp.click());
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      restoreBundle(SERVER_BUNDLE);
+      rerenderAll(false);
+      showImportToast('กลับไปแสดงข้อมูลกลางล่าสุดจากเซิร์ฟเวอร์แล้ว');
+    });
+  }
+
   inp.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -3195,10 +3240,10 @@ function initImportUI() {
       rerenderAll(true);
       if (res.kind === 'opder') {
         const r5Info = (res.r5OpdCnt || res.r5ErCnt) ? ` · เขต 5 (OPD ${res.r5OpdCnt} / ER ${res.r5ErCnt} จว.)` : '';
-        showImportToast(`อัปเดต OPD/ER สำเร็จ! OPD ${res.opdCases.toLocaleString('th-TH')} · ER ${res.erCases.toLocaleString('th-TH')} เคส${r5Info}`);
+        showImportToast(`พรีวิว OPD/ER สำเร็จ! OPD ${res.opdCases.toLocaleString('th-TH')} · ER ${res.erCases.toLocaleString('th-TH')} เคส${r5Info} (อัปโหลด data/opder-latest.json ขึ้น GitHub เพื่อให้ทุกเครื่องเห็นตรงกัน)`);
       } else {
         const r5Msg = res.region5Count ? ` · เขต 5 ครบ ${res.region5Count}/8 จว.` : '';
-        showImportToast(`อัปเดตสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน${r5Msg}`);
+        showImportToast(`พรีวิวสำเร็จ! ${res.count} หน่วยบริการ · รวม ${res.total.toLocaleString('th-TH')} คน${r5Msg} (อัปโหลด data/health-latest.json ขึ้น GitHub เพื่อให้ทุกเครื่องเห็นตรงกัน)`);
       }
     } catch (err) {
       showImportToast(`นำเข้าไม่สำเร็จ: ${err.message}`, true);
@@ -3206,53 +3251,72 @@ function initImportUI() {
       inp.value = '';
     }
   });
+}
 
-  // Auto-load saved imported data from localStorage if present
+async function loadCentralDataAndSync() {
+  // 1. Fetch central JSON files from ./data/ when hosted on HTTP/HTTPS (GitHub Pages / localhost)
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp) {
+    const bust = Date.now();
+    const fetchNoCache = async (url) => {
+      try {
+        const res = await fetch(`${url}?t=${bust}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      }
+    };
+    const [hJson, oJson] = await Promise.all([
+      fetchNoCache('./data/health-latest.json'),
+      fetchNoCache('./data/opder-latest.json'),
+    ]);
+    if (hJson) {
+      const hRes = applyImportedJSON(hJson);
+      recordHistorySnapshot(hRes.pulledAt, D.healthSummary);
+    }
+    if (oJson) {
+      applyImportedJSON(oJson);
+    }
+    SERVER_BUNDLE = JSON.parse(JSON.stringify(D));
+  }
+
+  // 2. Compare localStorage against central server data:
+  //    ONLY use localStorage if it is STRICTLY NEWER than central server data; otherwise clear stale cache!
+  let isLocalPreview = false;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.healthSummary && Array.isArray(parsed.units)) {
-        Object.keys(parsed).forEach(k => { D[k] = parsed[k]; });
-        // Always keep verified population/target baselines from HTML (prevent stale localStorage targets)
-        const baseMap = Object.fromEntries(BASELINE_BUNDLE.districts.map(x => [x.name, x]));
-        D.meta.populationTarget = BASELINE_BUNDLE.meta.populationTarget;
-        D.meta.opdTarget = BASELINE_BUNDLE.meta.opdTarget;
-        D.hdcTargets = BASELINE_BUNDLE.hdcTargets;
-        D.districts.forEach(d => {
-          const b = baseMap[d.name];
-          if (b) {
-            d.population = b.population;
-            d.opdTarget = b.opdTarget;
-            d.pct_target = Number((d.total / d.opdTarget * 100).toFixed(2));
-            d.per1000 = Number((d.total / d.population * 1000).toFixed(2));
-          }
-        });
-        updateHeaderPills(true);
-        return true;
+        const locH = normTs(parsed.meta?.healthPulledLatest);
+        const srvH = normTs(D.meta?.healthPulledLatest);
+        const locO = normTs(parsed.meta?.opdErPulled);
+        const srvO = normTs(D.meta?.opdErPulled);
+        if ((locH && locH > srvH) || (locO && locO > srvO)) {
+          restoreBundle(parsed);
+          isLocalPreview = true;
+        } else {
+          // Server data is newer or equal -> clear stale localStorage so all devices match!
+          localStorage.removeItem(STORAGE_KEY);
+        }
       }
     }
   } catch (_) {}
-  return false;
+
+  rerenderAll(isLocalPreview);
 }
 
 // Boot
-const loadedCustom = initImportUI();
+initImportUI();
 initProgressControls();
 initHdcControls();
 initDistBaseControls();
 initRegion5Controls();
 initRegion5OpdErControls();
-renderOverview();
-renderRegion5();
-renderPacing();
-renderHistory();
 initUnitControls();
-renderUnitsTable();
-renderDistrictsTable();
-renderHdcTab();
-renderOpdEr();
-updateHeaderPills(loadedCustom);
+rerenderAll(false);
+loadCentralDataAndSync();
 </script>
 </body>
 </html>
