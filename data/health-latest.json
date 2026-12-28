@@ -1,0 +1,813 @@
+{
+  "format": "newyear70-health-latest",
+  "province": "กาญจนบุรี",
+  "dateStart": "2026-12-01",
+  "dateEnd": "2026-12-28",
+  "pulledAt": "2026-12-28 09:04",
+  "summary": {
+    "total": 1924,
+    "active": 1803,
+    "cancelled": 121,
+    "today": 68,
+    "today_cancelled": 3,
+    "male": 498,
+    "female": 1423,
+    "age": [
+      7,
+      15,
+      77,
+      288,
+      358,
+      800,
+      379
+    ]
+  },
+  "trendDays": [
+    {
+      "date": "2026-12-01",
+      "count": 0,
+      "cumulative": 0,
+      "cancelled": 0,
+      "cancelled_cumulative": 0
+    },
+    {
+      "date": "2026-12-02",
+      "count": 0,
+      "cumulative": 0,
+      "cancelled": 0,
+      "cancelled_cumulative": 0
+    },
+    {
+      "date": "2026-12-03",
+      "count": 0,
+      "cumulative": 0,
+      "cancelled": 0,
+      "cancelled_cumulative": 0
+    },
+    {
+      "date": "2026-12-04",
+      "count": 5,
+      "cumulative": 5,
+      "cancelled": 1,
+      "cancelled_cumulative": 1
+    },
+    {
+      "date": "2026-12-05",
+      "count": 11,
+      "cumulative": 16,
+      "cancelled": 0,
+      "cancelled_cumulative": 1
+    },
+    {
+      "date": "2026-12-06",
+      "count": 19,
+      "cumulative": 35,
+      "cancelled": 0,
+      "cancelled_cumulative": 1
+    },
+    {
+      "date": "2026-12-07",
+      "count": 37,
+      "cumulative": 72,
+      "cancelled": 3,
+      "cancelled_cumulative": 4
+    },
+    {
+      "date": "2026-12-08",
+      "count": 36,
+      "cumulative": 108,
+      "cancelled": 1,
+      "cancelled_cumulative": 5
+    },
+    {
+      "date": "2026-12-09",
+      "count": 21,
+      "cumulative": 129,
+      "cancelled": 3,
+      "cancelled_cumulative": 8
+    },
+    {
+      "date": "2026-12-10",
+      "count": 8,
+      "cumulative": 137,
+      "cancelled": 0,
+      "cancelled_cumulative": 8
+    },
+    {
+      "date": "2026-12-11",
+      "count": 14,
+      "cumulative": 151,
+      "cancelled": 2,
+      "cancelled_cumulative": 10
+    },
+    {
+      "date": "2026-12-12",
+      "count": 7,
+      "cumulative": 158,
+      "cancelled": 0,
+      "cancelled_cumulative": 10
+    },
+    {
+      "date": "2026-12-13",
+      "count": 3,
+      "cumulative": 161,
+      "cancelled": 0,
+      "cancelled_cumulative": 10
+    },
+    {
+      "date": "2026-12-14",
+      "count": 24,
+      "cumulative": 185,
+      "cancelled": 1,
+      "cancelled_cumulative": 11
+    },
+    {
+      "date": "2026-12-15",
+      "count": 89,
+      "cumulative": 274,
+      "cancelled": 11,
+      "cancelled_cumulative": 22
+    },
+    {
+      "date": "2026-12-16",
+      "count": 54,
+      "cumulative": 328,
+      "cancelled": 1,
+      "cancelled_cumulative": 23
+    },
+    {
+      "date": "2026-12-17",
+      "count": 24,
+      "cumulative": 352,
+      "cancelled": 4,
+      "cancelled_cumulative": 27
+    },
+    {
+      "date": "2026-12-18",
+      "count": 24,
+      "cumulative": 376,
+      "cancelled": 5,
+      "cancelled_cumulative": 32
+    },
+    {
+      "date": "2026-12-19",
+      "count": 18,
+      "cumulative": 394,
+      "cancelled": 1,
+      "cancelled_cumulative": 33
+    },
+    {
+      "date": "2026-12-20",
+      "count": 20,
+      "cumulative": 414,
+      "cancelled": 7,
+      "cancelled_cumulative": 40
+    },
+    {
+      "date": "2026-12-21",
+      "count": 20,
+      "cumulative": 434,
+      "cancelled": 1,
+      "cancelled_cumulative": 41
+    },
+    {
+      "date": "2026-12-22",
+      "count": 28,
+      "cumulative": 462,
+      "cancelled": 7,
+      "cancelled_cumulative": 48
+    },
+    {
+      "date": "2026-12-23",
+      "count": 30,
+      "cumulative": 492,
+      "cancelled": 5,
+      "cancelled_cumulative": 53
+    },
+    {
+      "date": "2026-12-24",
+      "count": 13,
+      "cumulative": 505,
+      "cancelled": 1,
+      "cancelled_cumulative": 54
+    },
+    {
+      "date": "2026-12-25",
+      "count": 468,
+      "cumulative": 973,
+      "cancelled": 14,
+      "cancelled_cumulative": 68
+    },
+    {
+      "date": "2026-12-26",
+      "count": 479,
+      "cumulative": 1452,
+      "cancelled": 20,
+      "cancelled_cumulative": 88
+    },
+    {
+      "date": "2026-12-27",
+      "count": 404,
+      "cumulative": 1856,
+      "cancelled": 30,
+      "cancelled_cumulative": 118
+    },
+    {
+      "date": "2026-12-28",
+      "count": 68,
+      "cumulative": 1924,
+      "cancelled": 3,
+      "cancelled_cumulative": 121
+    }
+  ],
+  "units": [
+    {
+      "code": "99853",
+      "name": "ศูนย์บริการสุขภาพชุมชนองค์การบริหารส่วนตำบลท่ามะกา",
+      "category": "pcu",
+      "type": "รพ.สต.",
+      "total": 16,
+      "active": 16,
+      "cancelled": 0,
+      "today": 2,
+      "today_cancelled": 0,
+      "male": 7,
+      "female": 9,
+      "age": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        6,
+        6
+      ]
+    },
+    {
+      "code": "77716",
+      "name": "ศูนย์สุขภาพชุมชนเมืองเทศบาลเมืองกาญจนบุรี",
+      "category": "pcu",
+      "type": "รพ.สต.",
+      "total": 69,
+      "active": 65,
+      "cancelled": 4,
+      "today": 4,
+      "today_cancelled": 0,
+      "male": 22,
+      "female": 47,
+      "age": [
+        2,
+        1,
+        2,
+        11,
+        11,
+        22,
+        20
+      ]
+    },
+    {
+      "code": "77423",
+      "name": "หน่วยบริการปฐมภูมิโรงพยาบาลไทรโยค สาขา1",
+      "category": "pcu",
+      "type": "รพ.สต.",
+      "total": 25,
+      "active": 24,
+      "cancelled": 1,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 5,
+      "female": 20,
+      "age": [
+        0,
+        0,
+        0,
+        2,
+        3,
+        12,
+        8
+      ]
+    },
+    {
+      "code": "11287",
+      "name": "โรงพยาบาลด่านมะขามเตี้ย",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 10,
+      "active": 10,
+      "cancelled": 0,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 3,
+      "female": 7,
+      "age": [
+        1,
+        0,
+        0,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "code": "11283",
+      "name": "โรงพยาบาลทองผาภูมิ",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 167,
+      "active": 157,
+      "cancelled": 10,
+      "today": 3,
+      "today_cancelled": 0,
+      "male": 41,
+      "female": 126,
+      "age": [
+        0,
+        0,
+        3,
+        18,
+        32,
+        88,
+        26
+      ]
+    },
+    {
+      "code": "11281",
+      "name": "โรงพยาบาลท่ากระดาน",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 2,
+      "active": 2,
+      "cancelled": 0,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 1,
+      "female": 1,
+      "age": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "code": "11280",
+      "name": "โรงพยาบาลบ่อพลอย",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 40,
+      "active": 37,
+      "cancelled": 3,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 13,
+      "female": 27,
+      "age": [
+        0,
+        0,
+        4,
+        7,
+        8,
+        17,
+        4
+      ]
+    },
+    {
+      "code": "11288",
+      "name": "โรงพยาบาลพยาบาลสถานพระบารมี",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 15,
+      "active": 12,
+      "cancelled": 3,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 4,
+      "female": 11,
+      "age": [
+        0,
+        1,
+        1,
+        5,
+        3,
+        2,
+        3
+      ]
+    },
+    {
+      "code": "10731",
+      "name": "โรงพยาบาลพหลพลพยุหเสนา",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 481,
+      "active": 431,
+      "cancelled": 50,
+      "today": 16,
+      "today_cancelled": 2,
+      "male": 126,
+      "female": 354,
+      "age": [
+        2,
+        7,
+        24,
+        97,
+        109,
+        168,
+        74
+      ]
+    },
+    {
+      "code": "10732",
+      "name": "โรงพยาบาลมะการักษ์",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 114,
+      "active": 109,
+      "cancelled": 5,
+      "today": 9,
+      "today_cancelled": 1,
+      "male": 33,
+      "female": 81,
+      "age": [
+        0,
+        0,
+        6,
+        18,
+        13,
+        49,
+        28
+      ]
+    },
+    {
+      "code": "14136",
+      "name": "โรงพยาบาลศุกร์ศิริศรีสวัสดิ์",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 3,
+      "active": 3,
+      "cancelled": 0,
+      "today": 2,
+      "today_cancelled": 0,
+      "male": 0,
+      "female": 3,
+      "age": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "code": "11279",
+      "name": "โรงพยาบาลสมเด็จพระปิยมหาราชรมณียเขต",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 43,
+      "active": 42,
+      "cancelled": 1,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 9,
+      "female": 34,
+      "age": [
+        0,
+        0,
+        2,
+        7,
+        8,
+        17,
+        9
+      ]
+    },
+    {
+      "code": "11282",
+      "name": "โรงพยาบาลสมเด็จพระสังฆราชองค์ที่ 19",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 83,
+      "active": 73,
+      "cancelled": 10,
+      "today": 9,
+      "today_cancelled": 0,
+      "male": 23,
+      "female": 59,
+      "age": [
+        1,
+        1,
+        3,
+        13,
+        18,
+        32,
+        15
+      ]
+    },
+    {
+      "code": "11284",
+      "name": "โรงพยาบาลสังขละบุรี",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 24,
+      "active": 21,
+      "cancelled": 3,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 5,
+      "female": 19,
+      "age": [
+        0,
+        0,
+        0,
+        6,
+        2,
+        11,
+        5
+      ]
+    },
+    {
+      "code": "41701",
+      "name": "โรงพยาบาลหนองปรือ",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 26,
+      "active": 26,
+      "cancelled": 0,
+      "today": 0,
+      "today_cancelled": 0,
+      "male": 7,
+      "female": 19,
+      "age": [
+        0,
+        0,
+        0,
+        4,
+        7,
+        10,
+        5
+      ]
+    },
+    {
+      "code": "21948",
+      "name": "โรงพยาบาลห้วยกระเจา เฉลิมพระเกียรติ 80 พรรษา",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 456,
+      "active": 440,
+      "cancelled": 16,
+      "today": 10,
+      "today_cancelled": 0,
+      "male": 144,
+      "female": 312,
+      "age": [
+        1,
+        5,
+        19,
+        47,
+        60,
+        204,
+        120
+      ]
+    },
+    {
+      "code": "11285",
+      "name": "โรงพยาบาลเจ้าคุณไพบูลย์พนมทวน",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 219,
+      "active": 207,
+      "cancelled": 12,
+      "today": 3,
+      "today_cancelled": 0,
+      "male": 34,
+      "female": 184,
+      "age": [
+        0,
+        0,
+        12,
+        35,
+        52,
+        93,
+        27
+      ]
+    },
+    {
+      "code": "11286",
+      "name": "โรงพยาบาลเลาขวัญ",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 101,
+      "active": 99,
+      "cancelled": 2,
+      "today": 7,
+      "today_cancelled": 0,
+      "male": 11,
+      "female": 90,
+      "age": [
+        0,
+        0,
+        0,
+        10,
+        18,
+        53,
+        20
+      ]
+    },
+    {
+      "code": "11278",
+      "name": "โรงพยาบาลไทรโยค",
+      "category": "hospital",
+      "type": "โรงพยาบาล",
+      "total": 30,
+      "active": 29,
+      "cancelled": 1,
+      "today": 3,
+      "today_cancelled": 0,
+      "male": 10,
+      "female": 20,
+      "age": [
+        0,
+        0,
+        1,
+        4,
+        5,
+        14,
+        6
+      ]
+    }
+  ],
+  "region5": {
+    "region": 5,
+    "pulledAt": "2026-12-28 09:04",
+    "total": 14934,
+    "active": 14086,
+    "cancelled": 848,
+    "today": 415,
+    "provinces": [
+      {
+        "code": "71",
+        "name": "กาญจนบุรี",
+        "total": 1924,
+        "active": 1803,
+        "cancelled": 121,
+        "today": 68,
+        "today_cancelled": 3,
+        "male": 498,
+        "female": 1423,
+        "age": [
+          7,
+          15,
+          77,
+          288,
+          358,
+          800,
+          379
+        ]
+      },
+      {
+        "code": "70",
+        "name": "ราชบุรี",
+        "total": 1027,
+        "active": 947,
+        "cancelled": 80,
+        "today": 55,
+        "today_cancelled": 5,
+        "male": 276,
+        "female": 750,
+        "age": [
+          1,
+          9,
+          50,
+          175,
+          174,
+          371,
+          247
+        ]
+      },
+      {
+        "code": "73",
+        "name": "นครปฐม",
+        "total": 5108,
+        "active": 4813,
+        "cancelled": 295,
+        "today": 98,
+        "today_cancelled": 2,
+        "male": 1833,
+        "female": 3262,
+        "age": [
+          89,
+          144,
+          540,
+          688,
+          799,
+          1460,
+          1388
+        ]
+      },
+      {
+        "code": "72",
+        "name": "สุพรรณบุรี",
+        "total": 1294,
+        "active": 1191,
+        "cancelled": 103,
+        "today": 42,
+        "today_cancelled": 5,
+        "male": 325,
+        "female": 969,
+        "age": [
+          6,
+          11,
+          75,
+          213,
+          280,
+          461,
+          248
+        ]
+      },
+      {
+        "code": "76",
+        "name": "เพชรบุรี",
+        "total": 878,
+        "active": 836,
+        "cancelled": 42,
+        "today": 25,
+        "today_cancelled": 3,
+        "male": 223,
+        "female": 652,
+        "age": [
+          7,
+          18,
+          22,
+          114,
+          134,
+          349,
+          234
+        ]
+      },
+      {
+        "code": "77",
+        "name": "ประจวบคีรีขันธ์",
+        "total": 634,
+        "active": 586,
+        "cancelled": 48,
+        "today": 52,
+        "today_cancelled": 3,
+        "male": 167,
+        "female": 463,
+        "age": [
+          3,
+          8,
+          52,
+          120,
+          146,
+          203,
+          102
+        ]
+      },
+      {
+        "code": "74",
+        "name": "สมุทรสาคร",
+        "total": 634,
+        "active": 576,
+        "cancelled": 58,
+        "today": 48,
+        "today_cancelled": 1,
+        "male": 195,
+        "female": 437,
+        "age": [
+          1,
+          6,
+          35,
+          138,
+          126,
+          210,
+          118
+        ]
+      },
+      {
+        "code": "75",
+        "name": "สมุทรสงคราม",
+        "total": 3435,
+        "active": 3334,
+        "cancelled": 101,
+        "today": 27,
+        "today_cancelled": 1,
+        "male": 1234,
+        "female": 2199,
+        "age": [
+          34,
+          71,
+          228,
+          268,
+          374,
+          862,
+          1598
+        ]
+      }
+    ]
+  }
+}
