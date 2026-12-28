@@ -2782,6 +2782,7 @@ document.getElementById('drawer-backdrop').addEventListener('click', e => { if (
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
 // ============ IMPORT JSON & CENTRAL DATA SYNC ============
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxjrcvBWHH2KIBtp7wX88TFLNi3kV9qGp87LF3IVgWc8RZ1UU_UwulWyHGUlhTm5Rz7/exec';
 const STORAGE_KEY = 'newyear70_imported_bundle_v2';
 const BASELINE_BUNDLE = JSON.parse(JSON.stringify(D));
 let SERVER_BUNDLE = JSON.parse(JSON.stringify(D));
@@ -3254,32 +3255,43 @@ function initImportUI() {
 }
 
 async function loadCentralDataAndSync() {
-  // 1. Fetch central JSON files from ./data/ when hosted on HTTP/HTTPS (GitHub Pages / localhost)
+  const bust = Date.now();
+  const fetchNoCache = async (url) => {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  };
+
+  // 1. Primary source: Google Apps Script Cloud API (updates in 1s without GitHub upload)
+  //    Fallback source: ./data/*.json on GitHub Pages
   const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
-  if (isHttp) {
-    const bust = Date.now();
-    const fetchNoCache = async (url) => {
-      try {
-        const res = await fetch(`${url}?t=${bust}`, { cache: 'no-store' });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (_) {
-        return null;
-      }
-    };
-    const [hJson, oJson] = await Promise.all([
-      fetchNoCache('./data/health-latest.json'),
-      fetchNoCache('./data/opder-latest.json'),
-    ]);
-    if (hJson) {
-      const hRes = applyImportedJSON(hJson);
-      recordHistorySnapshot(hRes.pulledAt, D.healthSummary);
-    }
-    if (oJson) {
-      applyImportedJSON(oJson);
-    }
-    SERVER_BUNDLE = JSON.parse(JSON.stringify(D));
+  const [gasRes, ghHealth, ghOpder] = await Promise.all([
+    GAS_API_URL ? fetchNoCache(`${GAS_API_URL}?type=all&t=${bust}`) : Promise.resolve(null),
+    isHttp ? fetchNoCache(`./data/health-latest.json?t=${bust}`) : Promise.resolve(null),
+    isHttp ? fetchNoCache(`./data/opder-latest.json?t=${bust}`) : Promise.resolve(null),
+  ]);
+
+  // Pick whichever source has the newest timestamp for each dataset
+  const pickNewer = (a, b) => {
+    if (!a) return b;
+    if (!b) return a;
+    return normTs(a.pulledAt || a.dateEnd) >= normTs(b.pulledAt || b.dateEnd) ? a : b;
+  };
+  const bestHealth = pickNewer(gasRes && gasRes.ok ? gasRes.health : null, ghHealth);
+  const bestOpder = pickNewer(gasRes && gasRes.ok ? gasRes.opder : null, ghOpder);
+
+  if (bestHealth) {
+    const hRes = applyImportedJSON(bestHealth);
+    recordHistorySnapshot(hRes.pulledAt, D.healthSummary);
   }
+  if (bestOpder) {
+    applyImportedJSON(bestOpder);
+  }
+  SERVER_BUNDLE = JSON.parse(JSON.stringify(D));
 
   // 2. Compare localStorage against central server data:
   //    ONLY use localStorage if it is STRICTLY NEWER than central server data; otherwise clear stale cache!
